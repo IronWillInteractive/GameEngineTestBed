@@ -23,8 +23,9 @@
       --border: #2a3544;
       --text: #e8ecf1;
       --muted: #8b97a8;
-      --accent: #e07a3a;
-      --accent2: #4db8ff;
+      --accent: #c4cdd8;
+      --accent2: #6eb6f0;
+      --link: #7ec4ff;
       --good: #5cd67a;
       --warn: #f0c040;
       --mono: "Cascadia Code", "Consolas", "Lucida Console", monospace;
@@ -60,9 +61,8 @@
       z-index: 40;
       height: var(--site-header-h);
       border-bottom: 1px solid var(--border);
-      background: rgba(6, 8, 12, 0.94);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+      background: rgba(6, 8, 12, 0.97);
+      backdrop-filter: blur(8px);
     }
     .site-header__inner {
       max-width: 120rem;
@@ -83,18 +83,18 @@
       line-height: 1.15;
       min-width: 0;
     }
-    .site-brand:hover { text-decoration: none; color: var(--accent2); }
+    .site-brand:hover { text-decoration: none; color: var(--text); }
     .site-brand__kicker {
-      font-size: 0.62rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 500;
     }
     .site-brand__title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -115,8 +115,8 @@
       transition: color 0.12s, background 0.12s;
     }
     .site-nav a:hover {
-      color: var(--accent2);
-      background: rgba(77, 184, 255, 0.08);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
       text-decoration: none;
     }
     #live-demo {
@@ -257,8 +257,8 @@
       border: 1px solid var(--border);
       background: var(--bg2);
     }
-    #demo-dots .dot.active { background: var(--accent); border-color: var(--accent); }
-    a { color: var(--accent2); text-decoration: none; }
+    #demo-dots .dot.active { background: #6eb6f0; border-color: #6eb6f0; }
+    a { color: var(--link); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .site-github-fab {
       position: fixed;
@@ -335,102 +335,83 @@
     }
     .support-line strong { color: var(--text); font-weight: 600; }
     header.hero {
-      padding: 2rem 1.35rem 2.25rem 1.35rem;
-      margin-bottom: 2rem;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: calc(var(--radius) + 4px);
-      background:
-        linear-gradient(145deg, rgba(18, 24, 32, 0.98) 0%, rgba(8, 10, 14, 0.92) 55%, rgba(12, 18, 28, 0.95) 100%);
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      padding: 2.5rem 0 2.75rem;
+      margin-bottom: 2.25rem;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
     }
-    header.hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 12% 0%, rgba(224, 122, 58, 0.22), transparent 58%),
-        radial-gradient(ellipse 60% 50% at 88% 20%, rgba(77, 184, 255, 0.14), transparent 55%);
-      pointer-events: none;
-    }
-    header.hero::after {
-      content: "";
-      position: absolute;
-      right: -2rem;
-      bottom: -3rem;
-      width: 14rem;
-      height: 14rem;
-      border-radius: 50%;
-      border: 1px solid rgba(77, 184, 255, 0.12);
-      opacity: 0.55;
-      pointer-events: none;
-    }
-    .hero__content { position: relative; z-index: 1; max-width: 52rem; }
+    .hero__content { max-width: 40rem; }
     .hero__title {
-      font-size: clamp(2rem, 5.5vw, 3.15rem);
-      font-weight: 800;
-      line-height: 1.08;
-      margin: 0.4rem 0 0.65rem;
-      letter-spacing: -0.03em;
-      background: linear-gradient(92deg, #fff 0%, #e8ecf1 45%, #9fd8ff 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-size: clamp(2.125rem, 4.8vw, 2.75rem);
+      font-weight: 650;
+      line-height: 1.12;
+      margin: 0.55rem 0 0.85rem;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .hero__meta {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 1.1rem 0 0;
+      letter-spacing: 0.01em;
     }
     .hero__actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
-      margin-top: 1.35rem;
+      align-items: center;
+      gap: 1rem 1.25rem;
+      margin-top: 1.5rem;
     }
     .hero__btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0.55rem 1rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
       text-decoration: none;
-      border: 1px solid var(--border);
+      border: 1px solid #3d4a5c;
       color: var(--text);
-      background: rgba(12, 16, 24, 0.85);
+      background: #151b24;
     }
     .hero__btn--primary {
-      border-color: rgba(224, 122, 58, 0.55);
-      background: linear-gradient(180deg, rgba(224, 122, 58, 0.28), rgba(224, 122, 58, 0.12));
+      border-color: #4a5d75;
+      background: #1a222d;
     }
     .hero__btn:hover {
       text-decoration: none;
-      border-color: var(--accent2);
-      color: var(--accent2);
+      border-color: #6b7f99;
+      color: #fff;
     }
+    .hero__link {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .hero__link:hover { color: var(--link); }
     .eyebrow {
-      font-size: 0.75rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      font-weight: 500;
+      margin: 0;
     }
+    .eyebrow a { color: inherit; }
+    .eyebrow a:hover { color: var(--text); }
     h1 { margin: 0; }
     .tagline {
-      color: var(--muted);
-      max-width: min(var(--content-readable), 100%);
-      font-size: 1.05rem;
+      color: #a8b4c4;
+      max-width: 38rem;
+      font-size: 1rem;
+      line-height: 1.6;
+      margin: 0;
     }
     .readable { max-width: min(var(--content-readable), 100%); }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
-    .badge {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      padding: 0.35rem 0.65rem;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--bg2);
-      color: var(--muted);
-    }
-    .badge strong { color: var(--text); }
     nav.sticky {
       position: sticky;
       top: var(--site-header-h);
@@ -466,10 +447,10 @@
     }
     h2::before {
       content: "";
-      width: 4px;
-      height: 1.1em;
-      background: linear-gradient(var(--accent), var(--accent2));
-      border-radius: 2px;
+      width: 3px;
+      height: 1em;
+      background: #4a5d75;
+      border-radius: 1px;
     }
     h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; color: var(--accent2); }
     .grid-stats {
@@ -491,7 +472,7 @@
       color: var(--text);
     }
     .stat .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
-    .stat.highlight { border-color: rgba(224, 122, 58, 0.45); }
+    .stat.highlight { border-color: #3d4f63; }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -620,10 +601,10 @@
     .site-footer__col h3 {
       margin: 0 0 0.65rem;
       font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 700;
+      color: var(--muted);
+      font-weight: 600;
     }
     .site-footer__links {
       list-style: none;
@@ -724,22 +705,16 @@
   <div class="wrap">
     <header class="hero">
       <div class="hero__content">
-        <p class="eyebrow"><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer" style="color:inherit;">Iron Will Interactive</a> · Public showcase record</p>
+        <p class="eyebrow"><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">Iron Will Interactive</a> / showcase record</p>
         <h1 class="hero__title">Game Engine Test Bed</h1>
         <p class="tagline">
-          v1 milestone: native <strong>C++17</strong> GLB viewer (bgfx + GLFW) beside a live <strong>WebGPU</strong> slideshow — full source, not a shrink-wrapped product. Snapshot <strong>2026-12-06</strong>.
+          Public v1 milestone: C++17 bgfx viewer source, build notes, and a live three.js slideshow. Runnable reference code — not a finished engine product.
         </p>
-        <div class="badges">
-          <span class="badge"><strong>C++17</strong></span>
-          <span class="badge"><strong>bgfx</strong></span>
-          <span class="badge"><strong>GLFW</strong></span>
-          <span class="badge"><strong>WebGPU</strong></span>
-          <span class="badge">v1.0.0-showcase</span>
-        </div>
+        <p class="hero__meta">C++17 · bgfx · GLFW · WebGPU demos · snapshot 2026-12-06</p>
         <div class="hero__actions">
-          <a class="hero__btn hero__btn--primary" href="#live-demo">Open live viewport</a>
-          <a class="hero__btn" href="README.md">Repository README</a>
-          <a class="hero__btn" href="docs/guides/FIRST-TIME-SETUP.md">First-time setup</a>
+          <a class="hero__btn hero__btn--primary" href="#live-demo">Live viewport</a>
+          <a class="hero__link" href="docs/guides/FIRST-TIME-SETUP.md">Setup guide</a>
+          <a class="hero__link" href="README.md">README</a>
         </div>
       </div>
     </header>
