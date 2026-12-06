@@ -29,6 +29,34 @@
 
 This repository is a v1 **showcase** workspace: native **C++17** viewer, **bgfx** rendering, and **WebGPU** browser demos. It is **not** a finished, shrink-wrapped game engine product yet.
 
+```mermaid
+flowchart TB
+  subgraph support["Tools & documentation"]
+    Scripts["setup-engine.ps1 · scripts/"]
+    Docs["docs/ — guides, legal, releases"]
+  end
+
+  subgraph native["C++ engine (Windows)"]
+    Core["C++17 core engine<br/>Engine/project-root"]
+    Bgfx["bgfx rendering core<br/>engine/render · shaders"]
+    Viewer["engine_viewer.exe<br/>GLB viewer + overlay"]
+    Core --> Bgfx --> Viewer
+  end
+
+  subgraph web["Web showcase (browser)"]
+    Page["index.html<br/>v1 milestone page"]
+    Loader["showcase/<br/>iframe slideshow"]
+    Demos["demos/<br/>sky · skinning · volumetric · Jolt"]
+    Viewport["Live WebGPU viewport<br/>Bismuth-class visuals · separate from C++"]
+    Page --> Loader --> Demos --> Viewport
+  end
+
+  Scripts -->|"build & doctor"| Core
+  Docs -.->|"describes"| native
+  Docs -.->|"describes"| web
+  Bgfx -.-|"shared bgfx family; not same binary"| Viewport
+```
+
 | Area | Location |
 |------|----------|
 | Engine + viewer | `Engine\project-root\` |
