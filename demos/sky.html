@@ -101,7 +101,6 @@ function initSky() {
 
   }
 
-  const embedded = window.self !== window.top;
   const gui = new GUI();
 
   const folderAtmos = gui.addFolder( 'Atmosphere' );
@@ -132,7 +131,7 @@ function initSky() {
   folderClouds.add( effectController, 'cloudSpeed', 0, 0.0002, 0.000001 ).name( 'drift speed' ).onChange( guiChanged );
   folderClouds.open();
 
-  if ( embedded ) gui.domElement.style.display = 'none';
+  gui.domElement.style.zIndex = '10';
 
   guiChanged();
 

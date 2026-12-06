@@ -1,6 +1,8 @@
 /** Rotates official three.js demo pages inside the viewport iframe (double-buffer preload). */
 const SLIDE_MS = 100_000;
-const CACHE_TAG = 'v=183';
+const CACHE_TAG = 'v=184';
+const LOAD_TIMEOUT_MS = 45_000;
+const NAV_DEBOUNCE_MS = 250;
 
 const DEMOS = [
   { id: 'sky', title: 'Sky + sun shader', src: 'demos/sky.html' },
@@ -9,8 +11,11 @@ const DEMOS = [
   { id: 'jolt', title: 'Jolt physics instancing', src: 'demos/jolt.html' },
 ];
 
+if (!DEMOS.length) {
+  console.error('showcase-iframe: DEMOS list is empty');
+}
+
 const viewport = document.getElementById('demo-viewport-frame');
-let activeFrame = document.getElementById('demo-iframe');
 const loadingEl = document.getElementById('demo-loading');
 
 const hud = {
@@ -23,64 +28,94 @@ const hud = {
   pause: document.getElementById('demo-pause'),
 };
 
-let preloadFrame = null;
-let index = 0;
-let deadline = Date.now() + SLIDE_MS;
-let paused = false;
-let tickIv;
+let frameA = null;
+let frameB = null;
+/** @type {{ el: HTMLIFrameElement, slide: number|null, ready: boolean }} */
+let front = null;
+/** @type {{ el: HTMLIFrameElement, slide: number|null, ready: boolean }} */
+let back = null;
 
-/** Index currently loaded (or loading) in the hidden preload iframe. */
-let preloadIndex = null;
-let preloadReady = false;
-/** Slide the user requested; applied when preload finishes. */
-let pendingIndex = null;
+let index = 0;
+/** Slide the user asked for; applied when the back buffer is ready. */
+let pendingTarget = null;
+let paused = false;
+let deadline = Date.now() + SLIDE_MS;
+let tickIv = null;
+let navSerial = 0;
+let loadTimer = null;
+let navLockedUntil = 0;
+
+function clampIndex(i) {
+  const n = DEMOS.length;
+  if (!n) return 0;
+  return ((i % n) + n) % n;
+}
 
 function demoUrl(src) {
   return `${src}${src.includes('?') ? '&' : '?'}${CACHE_TAG}`;
 }
 
-function ensurePreloadFrame() {
-  if (preloadFrame || !viewport || !activeFrame) return;
-  preloadFrame = document.createElement('iframe');
-  preloadFrame.id = 'demo-iframe-preload';
-  preloadFrame.title = 'Demo preload';
-  preloadFrame.setAttribute('aria-hidden', 'true');
-  preloadFrame.style.cssText =
+function setLoading(on) {
+  if (!loadingEl) return;
+  loadingEl.classList.toggle('hidden', !on);
+}
+
+function clearLoadTimer() {
+  if (loadTimer) {
+    clearTimeout(loadTimer);
+    loadTimer = null;
+  }
+}
+
+function armLoadTimer(slide, serial) {
+  clearLoadTimer();
+  loadTimer = setTimeout(() => {
+    if (serial !== navSerial) return;
+    failNav(slide, 'timed out');
+  }, LOAD_TIMEOUT_MS);
+}
+
+function failNav(slide, reason) {
+  clearLoadTimer();
+  pendingTarget = null;
+  setLoading(false);
+  const title = DEMOS[clampIndex(slide)]?.title ?? `slide ${slide}`;
+  if (hud.hint) {
+    hud.hint.textContent = `"${title}" failed to load (${reason}). Try Prev/Next or refresh the page.`;
+  }
+  renderDots();
+}
+
+function makeFrame(id, title) {
+  const el = document.createElement('iframe');
+  el.id = id;
+  el.title = title;
+  el.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+  el.style.cssText =
     'position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;pointer-events:none;z-index:1;';
-  viewport.appendChild(preloadFrame);
-  activeFrame.style.position = 'absolute';
-  activeFrame.style.inset = '0';
-  activeFrame.style.width = '100%';
-  activeFrame.style.height = '100%';
-  activeFrame.style.zIndex = '2';
-  preloadFrame.addEventListener('load', onPreloadLoad);
-  preloadFrame.addEventListener('error', onPreloadError);
+  return { el, slide: null, ready: false };
 }
 
-function frameStylesVisible(el) {
-  el.style.opacity = '1';
-  el.style.pointerEvents = 'auto';
-  el.style.zIndex = '2';
+function showFront() {
+  front.el.style.opacity = '1';
+  front.el.style.pointerEvents = 'auto';
+  front.el.style.zIndex = '2';
+  back.el.style.opacity = '0';
+  back.el.style.pointerEvents = 'none';
+  back.el.style.zIndex = '1';
 }
 
-function frameStylesHidden(el) {
-  el.style.opacity = '0';
-  el.style.pointerEvents = 'none';
-  el.style.zIndex = '1';
+function swapBuffers() {
+  const tmp = front;
+  front = back;
+  back = tmp;
+  showFront();
 }
 
-function swapFrames() {
-  frameStylesHidden(activeFrame);
-  frameStylesVisible(preloadFrame);
-  const tmp = activeFrame;
-  activeFrame = preloadFrame;
-  preloadFrame = tmp;
-}
-
-function resizeFrame(el) {
-  if (!el?.contentWindow || !viewport) return;
+function resizeFrame(slot) {
+  if (!slot?.el?.contentWindow || !viewport) return;
   try {
-    const win = el.contentWindow;
+    const win = slot.el.contentWindow;
     win.dispatchEvent(new Event('resize'));
     const r = win.renderer;
     if (r) {
@@ -98,12 +133,12 @@ function resizeFrame(el) {
 }
 
 function resizeActive() {
-  resizeFrame(activeFrame);
+  resizeFrame(front);
 }
 
 function updateHudFor(i) {
-  if (hud.title) hud.title.textContent = DEMOS[i].title;
-  if (hud.hint) {
+  if (hud.title) hud.title.textContent = DEMOS[i]?.title ?? 'Demo';
+  if (hud.hint && pendingTarget === null) {
     hud.hint.textContent =
       'Official example in iframe — drag to orbit. Sky, volumetric, and Jolt need WebGPU (Chrome/Edge).';
   }
@@ -114,13 +149,14 @@ function updateHudFor(i) {
 function renderDots() {
   if (!hud.dots) return;
   hud.dots.innerHTML = '';
+  const activeDot = pendingTarget !== null ? pendingTarget : index;
   DEMOS.forEach((d, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    const activeDot = pendingIndex !== null ? pendingIndex : index;
     b.className = 'dot' + (i === activeDot ? ' active' : '');
     b.title = d.title;
-    b.addEventListener('click', () => show(i));
+    b.setAttribute('aria-selected', i === activeDot ? 'true' : 'false');
+    b.addEventListener('click', () => navigateTo(i));
     hud.dots.appendChild(b);
   });
 }
@@ -137,133 +173,171 @@ function updateTimer() {
   hud.timer.textContent = `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function queuePreload(i) {
-  ensurePreloadFrame();
-  const next = ((i % DEMOS.length) + DEMOS.length) % DEMOS.length;
-  if (preloadIndex === next && preloadReady) return;
-  preloadIndex = next;
-  preloadReady = false;
-  preloadFrame.removeAttribute('srcdoc');
-  preloadFrame.src = demoUrl(DEMOS[next].src);
+function loadIntoBuffer(slot, slide, serial, { prefetch = false } = {}) {
+  const target = clampIndex(slide);
+  if (slot.slide === target && slot.ready) {
+    if (!prefetch && pendingTarget === target) finishNav(target);
+    return;
+  }
+
+  slot.slide = target;
+  slot.ready = false;
+  slot.el.removeAttribute('srcdoc');
+
+  const onLoad = () => {
+    slot.el.removeEventListener('load', onLoad);
+    slot.el.removeEventListener('error', onError);
+    clearLoadTimer();
+    if (serial !== navSerial && !prefetch) return;
+    if (slot.slide !== target) return;
+    slot.ready = true;
+    if (!prefetch && pendingTarget === target) finishNav(target);
+  };
+
+  const onError = () => {
+    slot.el.removeEventListener('load', onLoad);
+    slot.el.removeEventListener('error', onError);
+    clearLoadTimer();
+    slot.ready = false;
+    if (!prefetch) failNav(target, 'load error');
+  };
+
+  slot.el.addEventListener('load', onLoad);
+  slot.el.addEventListener('error', onError);
+  if (!prefetch) armLoadTimer(target, serial);
+  slot.el.src = demoUrl(DEMOS[target].src);
 }
 
-function applyPendingSwap() {
-  if (pendingIndex === null) return;
-  if (preloadIndex !== pendingIndex || !preloadReady) return;
+function finishNav(target) {
+  target = clampIndex(target);
+  if (back.slide !== target || !back.ready) return;
 
-  swapFrames();
-  index = pendingIndex;
-  pendingIndex = null;
-  if (loadingEl) loadingEl.classList.add('hidden');
+  swapBuffers();
+  index = front.slide ?? target;
+  pendingTarget = null;
+  navLockedUntil = Date.now() + NAV_DEBOUNCE_MS;
+  clearLoadTimer();
+  setLoading(false);
   updateHudFor(index);
   setTimeout(resizeActive, 50);
   setTimeout(resizeActive, 400);
-  queuePreload(index + 1);
+  prefetchAhead(index + 1);
 }
 
-function onPreloadLoad() {
-  preloadReady = true;
-  if (pendingIndex !== null && preloadIndex === pendingIndex) {
-    applyPendingSwap();
-    return;
-  }
-  if (pendingIndex === null && index === preloadIndex) {
-    swapFrames();
-    if (loadingEl) loadingEl.classList.add('hidden');
-    setTimeout(resizeActive, 50);
-    setTimeout(resizeActive, 400);
-    queuePreload(index + 1);
-  }
+function prefetchAhead(nextSlide) {
+  const ahead = clampIndex(nextSlide);
+  if (back.slide === ahead && back.ready) return;
+  if (back.slide === ahead && !back.ready) return;
+  const serial = navSerial;
+  loadIntoBuffer(back, ahead, serial, { prefetch: true });
 }
 
-function onPreloadError() {
-  preloadReady = false;
-  if (pendingIndex !== null) {
-    pendingIndex = null;
-    if (hud.hint) {
-      hud.hint.textContent = 'Demo failed to load — open the slide in a new tab or hard-refresh.';
-    }
-  }
-}
-
-function show(i, { initial = false } = {}) {
-  const target = ((i % DEMOS.length) + DEMOS.length) % DEMOS.length;
-  if (!initial && target === index && pendingIndex === null) return;
+function navigateTo(i) {
+  if (!DEMOS.length || !front || !back) return;
+  const target = clampIndex(i);
+  if (target === index && pendingTarget === null) return;
 
   deadline = Date.now() + SLIDE_MS;
+  pendingTarget = target;
   if (hud.title) hud.title.textContent = DEMOS[target].title;
-  if (hud.hint) {
-    hud.hint.textContent =
-      'Official example in iframe — drag to orbit. Sky, volumetric, and Jolt need WebGPU (Chrome/Edge).';
-  }
   renderDots();
   updateTimer();
+  setLoading(true);
 
-  ensurePreloadFrame();
-
-  if (initial) {
-    index = target;
-    pendingIndex = null;
-    if (loadingEl) loadingEl.classList.remove('hidden');
-    activeFrame.removeAttribute('srcdoc');
-    activeFrame.src = demoUrl(DEMOS[target].src);
-    preloadIndex = target;
-    preloadReady = false;
-    activeFrame.addEventListener(
-      'load',
-      () => {
-        if (loadingEl) loadingEl.classList.add('hidden');
-        setTimeout(resizeActive, 50);
-        setTimeout(resizeActive, 400);
-        queuePreload(index + 1);
-      },
-      { once: true },
-    );
-    activeFrame.addEventListener(
-      'error',
-      () => {
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (hud.hint) hud.hint.textContent = 'Demo failed to load — hard-refresh the page.';
-      },
-      { once: true },
-    );
+  if (back.slide === target && back.ready) {
+    finishNav(target);
     return;
   }
 
-  pendingIndex = target;
-
-  if (preloadIndex === target && preloadReady) {
-    applyPendingSwap();
+  if (back.slide === target && !back.ready) {
+    const serial = navSerial;
+    armLoadTimer(target, serial);
     return;
   }
 
-  preloadIndex = target;
-  preloadReady = false;
-  preloadFrame.removeAttribute('srcdoc');
-  preloadFrame.src = demoUrl(DEMOS[target].src);
+  navSerial += 1;
+  const serial = navSerial;
+  loadIntoBuffer(back, target, serial, { prefetch: false });
 }
 
 function startTicker() {
   clearInterval(tickIv);
   tickIv = setInterval(() => {
     updateTimer();
-    if (!paused && Date.now() >= deadline) show(index + 1);
+    if (!paused && Date.now() >= deadline) navigateTo(index + 1);
   }, 1000);
 }
 
-if (viewport) {
-  ensurePreloadFrame();
+function initFrames() {
+  if (!viewport) return;
+  const existing = document.getElementById('demo-iframe');
+  frameA = existing
+    ? { el: existing, slide: null, ready: false }
+    : makeFrame('demo-iframe', 'three.js official examples');
+  if (!existing) viewport.appendChild(frameA.el);
+
+  frameB = makeFrame('demo-iframe-preload', 'Demo preload');
+  frameB.el.setAttribute('aria-hidden', 'true');
+  viewport.appendChild(frameB.el);
+
+  front = frameA;
+  back = frameB;
+  showFront();
+
   new ResizeObserver(() => resizeActive()).observe(viewport);
 }
 
-hud.next?.addEventListener('click', () => show(index + 1));
-hud.prev?.addEventListener('click', () => show(index - 1));
-hud.pause?.addEventListener('click', () => {
-  paused = !paused;
-  if (hud.pause) hud.pause.textContent = paused ? 'Play' : 'Pause';
-  if (!paused) deadline = Date.now() + Math.max(5000, deadline - Date.now());
-  updateTimer();
-});
+function boot() {
+  initFrames();
+  if (!DEMOS.length) return;
 
-show(0, { initial: true });
-startTicker();
+  hud.next?.addEventListener('click', () => {
+    if (Date.now() < navLockedUntil) return;
+    navigateTo(index + 1);
+  });
+  hud.prev?.addEventListener('click', () => {
+    if (Date.now() < navLockedUntil) return;
+    navigateTo(index - 1);
+  });
+  hud.pause?.addEventListener('click', () => {
+    paused = !paused;
+    if (hud.pause) hud.pause.textContent = paused ? 'Play' : 'Pause';
+    if (!paused) deadline = Date.now() + Math.max(5000, deadline - Date.now());
+    updateTimer();
+  });
+
+  index = 0;
+  pendingTarget = 0;
+  navSerial += 1;
+  const serial = navSerial;
+  setLoading(true);
+  front.slide = 0;
+  front.ready = false;
+  front.el.removeAttribute('srcdoc');
+  const onFirstLoad = () => {
+    front.el.removeEventListener('load', onFirstLoad);
+    front.el.removeEventListener('error', onFirstError);
+    clearLoadTimer();
+    front.ready = true;
+    index = 0;
+    pendingTarget = null;
+    setLoading(false);
+    updateHudFor(0);
+    setTimeout(resizeActive, 50);
+    setTimeout(resizeActive, 400);
+    prefetchAhead(1);
+  };
+  const onFirstError = () => {
+    front.el.removeEventListener('load', onFirstLoad);
+    front.el.removeEventListener('error', onFirstError);
+    failNav(0, 'load error');
+  };
+  front.el.addEventListener('load', onFirstLoad);
+  front.el.addEventListener('error', onFirstError);
+  armLoadTimer(0, serial);
+  front.el.src = demoUrl(DEMOS[0].src);
+
+  startTicker();
+}
+
+boot();

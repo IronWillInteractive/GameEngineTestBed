@@ -32,6 +32,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/) + project metrics and st
 10. **GameDev44:** Full `setup-engine.ps1 -Viewer -Reconfigure` on a fresh `.env` — vcpkg manifest install (~3 min) + Jolt FetchContent configure, then Release `engine_viewer` linked clean from `core/` + `modules/`.
 11. **GameDev44:** Captured post-build viewer proof `Engine/project-root/screenshots/engine_viewer_20261206-162102.png`.
 
+### Web showcase slideshow (`showcase/showcase-iframe.mjs`) (GameDev44)
+
+12. **GameDev44:** Rewrote iframe double-buffer navigation — front/back slots track slide index + ready state; removed the bad `index === preloadIndex` swap that could blank the first slide on GitHub Pages.
+13. **GameDev44:** Bounded slide indices to `DEMOS.length`; clamped prev/next/dot jumps; short nav debounce so rapid clicks cannot stack conflicting pending targets.
+14. **GameDev44:** Added 45s load timeout and load/error handlers so a failed demo cannot stall the state machine silently.
+15. **GameDev44:** Show loading overlay during transitions; resize active iframe after swap so the viewport matches the visible demo.
+16. **GameDev44:** Dropped duplicate initial `src` on `#demo-iframe` in `index.html` (loader script owns first paint); bumped `showcase-iframe.mjs` cache bust `v=12` / demo query `v=184`.
+17. **GameDev44:** `demos/sky.html` — lil-gui stays visible inside the iframe (`z-index` on GUI root; no hide-when-embedded).
+
+### GitHub source link (GameDev44)
+
+18. **GameDev44:** Replaced the small top-right icon with a fixed bottom-right **View source code on GitHub** bar + large Octicon hit target (`site-github-fab`), styled to match site chrome without covering demo controls (`z-index` above overlays, safe-area padding).
+
 ---
 
 ## Project metrics (snapshot 2026-12-06)
