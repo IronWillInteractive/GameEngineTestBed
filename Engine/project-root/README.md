@@ -32,7 +32,7 @@ cmake --build .env\build --config Release --target engine_viewer
 .\.env\build\apps\viewer\Release\engine_viewer.exe
 ```
 
-From SD repo root use `..\..\setup-engine.ps1 -Viewer` instead. Full guide: `..\..\docs\guides\FIRST-TIME-SETUP.md`
+From repo root use `..\..\setup-engine.ps1 -Viewer` (or `..\..\scripts\setup-engine.bat`). Full guide: `..\..\docs\guides\FIRST-TIME-SETUP.md`
 
 ---
 

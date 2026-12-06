@@ -6,7 +6,7 @@ v1 **showcase** workspace (engine viewer + examples). **Not** a shipped game eng
 
 ## Showcase record (web)
 
-Full v1 metrics, step-by-step changelog, and controls: **[index.html](index.html)** (GitHub Pages–ready; includes **three.js** CDN background slideshow via `showcase-bg.mjs`).
+Full v1 metrics, step-by-step changelog, and controls: **[index.html](index.html)** (GitHub Pages–ready; live demos via `showcase/showcase-iframe.mjs` (legacy `showcase/showcase-bg.mjs` optional).
 
 ## Start here
 
@@ -24,7 +24,7 @@ Open this folder in Visual Studio, VS Code, or your preferred editor (local work
 .\setup-engine.ps1 -Viewer
 ```
 
-Or double-click **`setup-engine.bat`**. Doctor only: `.\setup-engine.ps1 -Doctor`  
+Or double-click **`scripts\setup-engine.bat`**. Doctor only: `.\setup-engine.ps1 -Doctor`  
 Details: `docs\guides\FIRST-TIME-SETUP.md`
 
 ## Run the viewer

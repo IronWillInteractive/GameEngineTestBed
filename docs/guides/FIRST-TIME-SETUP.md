@@ -5,7 +5,7 @@ Everything gitignored (`.env\`, build outputs, `engine_viewer.exe`) comes back f
 ## Quickest path
 
 1. Install [App Installer](https://apps.microsoft.com/store/detail/app-installer/9NBLGGH4NNS1) (for `winget`) if you do not have it.
-2. From **SD repo root**, double-click `setup-engine.bat`  
+2. From **repo root**, double-click `scripts\setup-engine.bat`  
    **or** in PowerShell:
 
 ```powershell

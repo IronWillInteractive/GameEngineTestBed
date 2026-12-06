@@ -533,8 +533,8 @@
         <li><a href="#controls">Controls</a></li>
         <li><a href="#setup">Setup</a></li>
         <li><a href="#docs">Docs</a></li>
-        <li class="legal-nav" aria-label="Legal"><a href="EULA.md" data-legal="EULA.md">EULA</a></li>
-        <li class="legal-nav"><a href="PRIVACY.md" data-legal="PRIVACY.md">Privacy</a></li>
+        <li class="legal-nav" aria-label="Legal"><a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md">EULA</a></li>
+        <li class="legal-nav"><a href="docs/legal/PRIVACY.md" data-legal="docs/legal/PRIVACY.md">Privacy</a></li>
         <li class="legal-nav"><a href="#support">Support</a></li>
       </ul>
     </nav>
@@ -716,7 +716,7 @@
           <ol class="steps">
             <li>Rewrote <code>setup-all.ps1</code> — Doctor, winget deps, vcpkg bootstrap.</li>
             <li>Added <code>-Viewer</code>, <code>-Reconfigure</code>; removed auto <code>git init</code> on setup.</li>
-            <li><code>setup-engine.ps1</code> + <code>setup-engine.bat</code> at repo root.</li>
+            <li><code>setup-engine.ps1</code> at repo root · <code>scripts\setup-engine.bat</code> launcher.</li>
             <li><code>FIRST-TIME-SETUP.md</code> for newcomers.</li>
             <li>Move-only cleanup to <code>MISC_before_delete/</code> + <code>MANIFEST.md</code>.</li>
             <li>Local IDE folders gitignored; planning docs excluded from public push.</li>
@@ -851,8 +851,8 @@
           <tr><td><a href="docs/guides/FIRST-TIME-SETUP.md">docs/guides/FIRST-TIME-SETUP.md</a></td><td>First-time setup</td></tr>
           <tr><td><a href="docs/releases/CHANGELOG.md">docs/releases/CHANGELOG.md</a></td><td>Full changelog + metrics</td></tr>
           <tr><td><a href="docs/releases/RELEASE-v1.md">docs/releases/RELEASE-v1.md</a></td><td>v1 scope</td></tr>
-          <tr><td><a href="EULA.md" data-legal="EULA.md">EULA.md</a></td><td>End User License Agreement</td></tr>
-          <tr><td><a href="PRIVACY.md" data-legal="PRIVACY.md">PRIVACY.md</a></td><td>Privacy Policy</td></tr>
+          <tr><td><a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md">docs/legal/EULA.md</a></td><td>End User License Agreement</td></tr>
+          <tr><td><a href="docs/legal/PRIVACY.md" data-legal="docs/legal/PRIVACY.md">docs/legal/PRIVACY.md</a></td><td>Privacy Policy</td></tr>
           <tr><td><a href="docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md">docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md</a></td><td>License draft</td></tr>
           <tr><td><a href="docs/THIRD_PARTY.md">docs/THIRD_PARTY.md</a></td><td>Third-party notices</td></tr>
           <tr><td><a href="Engine/project-root/README.md">Engine/project-root/README.md</a></td><td>Engine + viewer details</td></tr>
@@ -863,8 +863,8 @@
     <footer>
       <p>Maintained by <strong><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">Iron Will Interactive</a></strong>.</p>
       <p>
-        <a href="EULA.md" data-legal="EULA.md">EULA</a> ·
-        <a href="PRIVACY.md" data-legal="PRIVACY.md">Privacy Policy</a> ·
+        <a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md">EULA</a> ·
+        <a href="docs/legal/PRIVACY.md" data-legal="docs/legal/PRIVACY.md">Privacy Policy</a> ·
         <a id="site-github-link-footer" href="https://github.com/IronWillInteractive/GameEngineTestBed" target="_blank" rel="noopener noreferrer">GitHub</a>
       </p>
       <p id="support" class="support-line">
@@ -882,7 +882,7 @@
           </p>
         </div>
       </details>
-      <p>Studio site: <a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">gamedev44.github.io/IronWill</a> · Publish <code>index.html</code>, <code>showcase-iframe.mjs</code>, and <code>demos/</code> on GitHub Pages.</p>
+      <p>Studio site: <a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">gamedev44.github.io/IronWill</a> · Publish <code>index.html</code>, <code>showcase/</code>, and <code>demos/</code> on GitHub Pages.</p>
     </footer>
   </div>
 
@@ -937,6 +937,6 @@
       });
     })();
   </script>
-  <script type="module" src="showcase-iframe.mjs?v=10"></script>
+  <script type="module" src="showcase/showcase-iframe.mjs?v=11"></script>
 </body>
 </html>
