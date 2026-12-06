@@ -1,4 +1,4 @@
-set(SHADER_DIR ${CMAKE_SOURCE_DIR}/engine/render/shaders)
+set(SHADER_DIR ${CMAKE_SOURCE_DIR}/modules/engine/render/shaders)
 set(SHADER_OUT_DIR ${CMAKE_BINARY_DIR}/shaders/bin)
 
 find_program(SHADERC NAMES shaderc shaderc.exe

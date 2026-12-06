@@ -58,7 +58,8 @@ Top-left overlay: base color, wireframe, fly speed.
 ```text
 Engine/project-root/
 ├── apps/viewer/          # engine_viewer.exe entry
-├── engine/               # platform, render, editor, assets
+├── core/engine/          # platform + shared core headers
+├── modules/engine/       # render, physics, editor, assets, blueprint
 ├── content/runtime/      # GLB + textures copied next to exe on build
 ├── scripts/              # capture helpers
 ├── docs/                 # handoff + editor notes

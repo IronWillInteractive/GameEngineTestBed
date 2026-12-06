@@ -1,20 +1,20 @@
-add_library(engine_blueprint STATIC
-    blueprint/VehicleBlueprint.cpp
-)
-target_include_directories(engine_blueprint PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+# Pluggable modules: optional at link time; intentional edges preserved (assets→blueprint, render→assets, editor→render).
+set(ENGINE_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/core ${CMAKE_SOURCE_DIR}/modules)
+
+add_library(engine_blueprint STATIC engine/blueprint/VehicleBlueprint.cpp)
+target_include_directories(engine_blueprint PUBLIC ${ENGINE_INCLUDE_DIRS})
 find_package(glm CONFIG REQUIRED)
 target_link_libraries(engine_blueprint PUBLIC glm::glm)
 
 add_library(engine_assets STATIC
-    assets/gltf/cgltf_impl.cpp
-    assets/gltf/GltfStaticMesh.cpp
-    assets/gltf/GltfBlueprintLoader.cpp
+    engine/assets/gltf/cgltf_impl.cpp
+    engine/assets/gltf/GltfStaticMesh.cpp
+    engine/assets/gltf/GltfBlueprintLoader.cpp
 )
 target_include_directories(engine_assets PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/..
+    ${ENGINE_INCLUDE_DIRS}
     "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include"
 )
-find_package(glm CONFIG REQUIRED)
 target_link_libraries(engine_assets PUBLIC glm::glm engine_blueprint)
 
 include(FetchContent)
@@ -38,31 +38,26 @@ if(NOT joltphysics_POPULATED)
     add_subdirectory(${joltphysics_SOURCE_DIR}/Build ${joltphysics_BINARY_DIR}/jolt-build EXCLUDE_FROM_ALL)
 endif()
 
-add_library(engine_physics STATIC physics/PhysicsJolt.cpp)
-target_include_directories(engine_physics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+add_library(engine_physics STATIC engine/physics/PhysicsJolt.cpp)
+target_include_directories(engine_physics PUBLIC ${ENGINE_INCLUDE_DIRS})
 target_compile_definitions(engine_physics PRIVATE JPH_DOUBLE_PRECISION)
 target_link_libraries(engine_physics PUBLIC engine_blueprint Jolt)
 
-add_library(engine_platform STATIC platform/Window.cpp)
-target_include_directories(engine_platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-find_package(glfw3 CONFIG REQUIRED)
-target_link_libraries(engine_platform PUBLIC glfw glm::glm)
-
-add_library(engine_editor STATIC
-    editor/EditorViewportCamera.cpp
-    editor/EditorModule.cpp
-    editor/TransformGizmo.cpp
-    editor/ViewerToolbar.cpp
-    editor/EditorSceneGrid.cpp
-    editor/ViewportRay.cpp
-)
-target_include_directories(engine_editor PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(engine_editor PUBLIC engine_platform engine_render glm::glm)
-
 add_library(engine_render STATIC
-    render/MeshRenderer.cpp
-    render/Texture2D.cpp
+    engine/render/MeshRenderer.cpp
+    engine/render/Texture2D.cpp
 )
-target_include_directories(engine_render PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+target_include_directories(engine_render PUBLIC ${ENGINE_INCLUDE_DIRS})
 find_package(bgfx CONFIG REQUIRED)
 target_link_libraries(engine_render PUBLIC bgfx::bgfx bgfx::bx bgfx::bimg bgfx::bimg_decode engine_assets)
+
+add_library(engine_editor STATIC
+    engine/editor/EditorViewportCamera.cpp
+    engine/editor/EditorModule.cpp
+    engine/editor/TransformGizmo.cpp
+    engine/editor/ViewerToolbar.cpp
+    engine/editor/EditorSceneGrid.cpp
+    engine/editor/ViewportRay.cpp
+)
+target_include_directories(engine_editor PUBLIC ${ENGINE_INCLUDE_DIRS})
+target_link_libraries(engine_editor PUBLIC engine_platform engine_render glm::glm)

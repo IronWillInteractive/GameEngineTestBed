@@ -15,6 +15,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Native engine layout](#native-engine-layout)
 - [Features](#features)
 - [Getting started](#getting-started)
 - [Docs](#docs)
@@ -37,8 +38,8 @@ flowchart TB
   end
 
   subgraph native["C++ engine (Windows)"]
-    Core["C++17 core engine<br/>Engine/project-root"]
-    Bgfx["bgfx rendering core<br/>engine/render · shaders"]
+    Core["core/engine<br/>platform · types"]
+    Bgfx["modules/engine/render<br/>bgfx · shaders"]
     Viewer["engine_viewer.exe<br/>GLB viewer + overlay"]
     Core --> Bgfx --> Viewer
   end
@@ -59,7 +60,7 @@ flowchart TB
 
 | Area | Location |
 |------|----------|
-| Engine + viewer | `Engine\project-root\` |
+| Engine + viewer | `Engine\project-root\` (`core\`, `modules\`) |
 | Documentation | `docs\` |
 | Browser demos | `demos\` |
 | Slideshow loader | `showcase\` |
@@ -68,10 +69,20 @@ Open the repo root in Visual Studio, VS Code, or your preferred editor (local wo
 
 ---
 
+## Native engine layout
+
+Under `Engine\project-root\`, sources split into **`core\`** (platform + shared `engine/core` headers) and **`modules\`** (separate CMake static libs: **render**, **physics**, **editor**, **assets**, **blueprint**). Headers stay `#include <engine/...>`; only the on-disk folders moved.
+
+We only decouple where it helps: physics does not link rendering; the viewer app links editor + render together on purpose. Tight chains stay — assets→blueprint, render→assets, editor→render+platform.
+
+Full detail: [docs/guides/MODULAR-ARCHITECTURE.md](docs/guides/MODULAR-ARCHITECTURE.md)
+
+---
+
 ## Features
 
 - **Native GLB viewer** — GLFW window, fly camera, toolbar/gizmo overlay, mesh load loop (`engine_viewer.exe` after setup).
-- **bgfx rendering core** — modular `engine/` layout (render, assets, camera, tooling paths documented in [index.html](index.html)).
+- **bgfx rendering module** — `modules/engine/render` (paths also summarized in [index.html](index.html)).
 - **One-command setup** — `setup-engine.ps1` rebuilds gitignored `.env`, vcpkg deps, and the viewer binary on Windows.
 - **Web showcase** — GitHub Pages–ready [index.html](index.html) with live slides: sky, skinning, volumetric, Jolt physics (`showcase/showcase-iframe.mjs`).
 - **Honest scope** — public milestone record, changelog, and third-party attribution in `docs/`.
@@ -112,6 +123,7 @@ Engine-specific notes: [Engine/project-root/README.md](Engine/project-root/READM
 |------|---------|
 | [docs/README.md](docs/README.md) | Documentation index |
 | [docs/guides/FIRST-TIME-SETUP.md](docs/guides/FIRST-TIME-SETUP.md) | Setup, doctor, troubleshooting |
+| [docs/guides/MODULAR-ARCHITECTURE.md](docs/guides/MODULAR-ARCHITECTURE.md) | Core vs modules, CMake targets |
 | [docs/releases/CHANGELOG.md](docs/releases/CHANGELOG.md) | Step-by-step history |
 | [docs/releases/RELEASE-v1.md](docs/releases/RELEASE-v1.md) | v1 release notes |
 

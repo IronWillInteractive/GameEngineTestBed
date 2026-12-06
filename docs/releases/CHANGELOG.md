@@ -8,6 +8,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/) + project metrics and st
 
 ---
 
+## [Unreleased] — modular layout + repo docs (2026-12-06)
+
+**Credits (this batch):** GameDev44 — unless noted, each step below.
+
+### Engine structure — `core/` + `modules/` (GameDev44)
+
+1. **GameDev44:** Split `Engine/project-root` into `core/engine/` (platform + shared core headers) and `modules/engine/` (render, physics, editor, assets, blueprint).
+2. **GameDev44:** Added `core/CMakeLists.txt` (`engine_platform`, `engine_core` interface includes) and moved module libs to `modules/CMakeLists.txt`.
+3. **GameDev44:** Kept intentional CMake links — assets→blueprint, render→assets, editor→platform+render, physics→blueprint; physics still does not link render.
+4. **GameDev44:** Preserved `#include <engine/...>` by using dual include roots (`core` + `modules`).
+5. **GameDev44:** Pointed viewer shader path at `modules/engine/render/shaders/`.
+6. **GameDev44:** Removed the flat `engine/` tree at project-root (sources now only under `core/` and `modules/`).
+
+### Documentation (GameDev44)
+
+7. **GameDev44:** Added `docs/guides/MODULAR-ARCHITECTURE.md` (core vs modules, targets, coupling rules).
+8. **GameDev44:** Updated root `README.md` — native layout section, Mermaid labels, docs table link.
+9. **GameDev44:** Updated `docs/README.md` and `Engine/project-root/README.md` layout blurb.
+
+### Verification (GameDev44)
+
+10. **GameDev44:** Full `setup-engine.ps1 -Viewer -Reconfigure` on a fresh `.env` — vcpkg manifest install (~3 min) + Jolt FetchContent configure, then Release `engine_viewer` linked clean from `core/` + `modules/`.
+11. **GameDev44:** Captured post-build viewer proof `Engine/project-root/screenshots/engine_viewer_20261206-162102.png`.
+
+---
+
 ## Project metrics (snapshot 2026-12-06)
 
 ### Git history
