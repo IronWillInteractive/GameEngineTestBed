@@ -2,7 +2,9 @@
 
 **Studio:** [Iron Will Interactive](https://gamedev44.github.io/IronWill/)
 
-v1 **showcase** workspace (engine viewer + examples). **Not** a shipped game engine.
+**SD** stands for **State of Decay** — the original inspiration for starting this engine (open environments, survival pressure, systemic gameplay). State of Decay is **not** the only target: Iron Will is building a foundation so indies can ship games **like that and many other genres** — action, exploration, physics sandboxes, and more — **quickly, efficiently, and effectively**, without losing months to tooling.
+
+v1 **showcase** workspace (engine viewer + web demos + examples). **Not** a shipped game engine product yet.
 
 ## Showcase record (web)
 
