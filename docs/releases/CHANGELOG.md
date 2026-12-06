@@ -54,6 +54,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/) + project metrics and st
 23. **GameDev44:** `demos/jolt.html` — viewport shell + hint for orbit, zoom, and FPS; Stats kept inside the demo viewport.
 24. **GameDev44:** Bumped slideshow demo cache tag to `v=185` in `showcase/showcase-iframe.mjs`.
 
+### GitHub Pages homepage (`index.html`) (GameDev44)
+
+25. **GameDev44:** Redesigned the showcase homepage as a UNIGINE-style docs layout — fixed developer header, left sidebar TOC with filter, and main-column section rows with thumbnails.
+26. **GameDev44:** Kept dark/white palette with selective orange accents (title rule, live-demo band, active TOC, one key metric) instead of the earlier orange-heavy hero.
+27. **GameDev44:** Added `docs/design/homepage-concepts.html` for A/B/C direction review before locking the hybrid look.
+28. **GameDev44:** Refreshed the site brand block — **Iron Will Developer / Game Engine Test Bed** plus subtitle *A C++ game engine with live WebGPU demos.*
+29. **GameDev44:** Expanded the live viewport (larger `16:9` frame, fullscreen on `#demo-stage`) and moved slideshow **Prev / Pause / Next / dots** into a bar **below** the iframe so only the main frame stays interactive.
+30. **GameDev44:** Added optional **Cash App** donate control in the header (`$4sterCash`) and a bottom-right **View source code on GitHub** FAB.
+31. **GameDev44:** Sidebar search with suggestion dropdown; TOC scroll-spy and filter; prominent **Overview** lead link above **Getting started**.
+32. **GameDev44:** New **Overview** section (README summary, modules, features, **View full README**); reordered content — landing → doc cards → live viewport → overview → getting started.
+33. **GameDev44:** Doc-index **Live viewport** card uses static `docs/design/section-thumb-live-viewport.png` (sky demo capture) instead of cloning the live iframe for thumbnails.
+34. **GameDev44:** Full-width docs main column, homepage zoom guard for embedded previews, and section reorder (`#setup` before metrics tail).
+
 ---
 
 ## Project metrics (snapshot 2026-12-06)
