@@ -32,30 +32,53 @@ This repository is a v1 **showcase** workspace: native **C++17** viewer, **bgfx*
 
 ```mermaid
 flowchart TB
-  subgraph support["Tools & documentation"]
-    Scripts["setup-engine.ps1 · scripts/"]
-    Docs["docs/ — guides, legal, releases"]
+  subgraph repoRoot["Repository root"]
+    Setup["setup-engine.ps1"]
+    Scripts["scripts/setup-engine.bat"]
+    Docs["docs/"]
+    Page["index.html"]
+    Loader["showcase/"]
+    Demos["demos/ WebGPU slides"]
+    Page --> Loader --> Demos
   end
 
-  subgraph native["C++ engine (Windows)"]
-    Core["core/engine<br/>platform · types"]
-    Bgfx["modules/engine/render<br/>bgfx · shaders"]
-    Viewer["engine_viewer.exe<br/>GLB viewer + overlay"]
-    Core --> Bgfx --> Viewer
+  subgraph proj["Engine/project-root"]
+    RootCmake["CMakeLists.txt"]
+    subgraph coreDir["core/ · CMakeLists.txt"]
+      CoreLib["engine_platform<br/>engine/core · engine/platform"]
+    end
+    subgraph modDir["modules/ · CMakeLists.txt"]
+      Blueprint["engine/blueprint"]
+      Assets["engine/assets"]
+      Render["engine/render · bgfx vcpkg + shaders"]
+      Physics["engine/physics · Jolt FetchContent"]
+      Editor["engine/editor"]
+      Blueprint --> Assets --> Render
+      Blueprint --> Physics
+      CoreLib --> Editor
+      Render --> Editor
+    end
+    subgraph appsDir["apps/"]
+      ViewerSrc["viewer/ CMakeLists.txt · main.cpp"]
+      TestFlight["test_flight/ optional"]
+    end
+    RootCmake --> coreDir
+    RootCmake --> modDir
+    RootCmake --> appsDir
+    Editor --> ViewerSrc
+    Render --> ViewerSrc
+    CoreLib --> ViewerSrc
+    Assets --> ViewerSrc
+    Physics --> TestFlight
+    ViewerSrc --> ViewerExe[".env/build/.../engine_viewer.exe"]
   end
 
-  subgraph web["Web showcase (browser)"]
-    Page["index.html<br/>v1 milestone page"]
-    Loader["showcase/<br/>iframe slideshow"]
-    Demos["demos/<br/>sky · skinning · volumetric · Jolt"]
-    Viewport["Live WebGPU viewport<br/>Bismuth-class visuals · separate from C++"]
-    Page --> Loader --> Demos --> Viewport
-  end
-
-  Scripts -->|"build & doctor"| Core
-  Docs -.->|"describes"| native
-  Docs -.->|"describes"| web
-  Bgfx -.-|"shared bgfx family; not same binary"| Viewport
+  Setup --> RootCmake
+  Scripts --> Setup
+  Docs -.-> proj
+  Docs -.-> repoRoot
+  Demos -.->|"browser only; not C++"| Viewport["WebGPU viewport · Bismuth-class"]
+  Render -.-|"bgfx family; different binary"| Viewport
 ```
 
 | Area | Location |
