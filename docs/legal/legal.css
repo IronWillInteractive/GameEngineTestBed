@@ -1,0 +1,109 @@
+:root {
+  --bg: #06080c;
+  --panel: #121920;
+  --border: #2a3544;
+  --text: #f4f6f8;
+  --muted: #8b97a8;
+  --link: #7ec4ff;
+  --orange: #e8924c;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --radius: 2px;
+  --max: 44rem;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+a { color: var(--link); }
+a:hover { color: #a8d4ff; }
+.legal-shell {
+  max-width: calc(var(--max) + 3rem);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+.legal-back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+.legal-back:hover { text-decoration: underline; }
+.legal-head h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.65rem;
+  font-weight: 600;
+}
+.legal-meta {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.legal-article {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.5rem;
+}
+.legal-article h2 {
+  margin: 1.75rem 0 0.65rem;
+  font-size: 1.1rem;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+.legal-article h2:first-of-type {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0;
+}
+.legal-article h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; }
+.legal-article p, .legal-article li { color: var(--text); }
+.legal-article p { margin: 0 0 0.85rem; }
+.legal-article ul, .legal-article ol { margin: 0 0 0.85rem 1.2rem; padding: 0; }
+.legal-article li { margin: 0.25rem 0; }
+.legal-article strong { font-weight: 600; }
+.legal-article hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.25rem 0;
+}
+.legal-article code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+.legal-article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 0.75rem 0 1rem;
+}
+.legal-article th, .legal-article td {
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+}
+.legal-article th { background: rgba(255, 255, 255, 0.04); }
+.legal-raw {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.legal-raw a {
+  font-weight: 500;
+}
+.legal-foot {
+  margin-top: 1.25rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}

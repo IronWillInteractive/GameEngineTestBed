@@ -321,31 +321,9 @@
       margin: 0.85rem 0 0.35rem 0.15rem;
     }
     .docs-toc__group:first-child .docs-toc__label { margin-top: 0; }
-    .docs-toc-overview {
-      display: block;
-      margin: 0 0 0.75rem;
-      padding: 0.45rem 0.55rem 0.45rem 0.5rem;
-      font-size: 0.86rem;
+    .docs-toc a.docs-toc-overview {
       font-weight: 600;
-      color: var(--text);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--orange);
-      border-radius: var(--radius);
-      background: rgba(232, 146, 76, 0.1);
-      line-height: 1.35;
     }
-    .docs-toc-overview:hover {
-      color: var(--text);
-      text-decoration: none;
-      border-color: rgba(232, 146, 76, 0.55);
-      background: rgba(232, 146, 76, 0.16);
-    }
-    .docs-toc-overview.is-active {
-      border-left-color: var(--orange);
-      background: rgba(232, 146, 76, 0.2);
-    }
-    .docs-toc-overview.is-hidden,
     .docs-toc a.is-hidden { display: none; }
     .docs-toc a {
       display: block;
@@ -1231,12 +1209,12 @@
         <ul id="docs-search-suggest" class="docs-search-suggest" role="listbox" aria-label="Search suggestions" hidden></ul>
       </div>
       <nav class="docs-toc" id="docs-toc">
-        <a class="docs-toc-overview" href="#overview" data-toc id="docs-toc-overview">Overview</a>
         <ul class="docs-toc__group">
-          <li class="docs-toc__label">Start</li>
-          <li><a href="#setup" data-toc>Getting started</a></li>
+          <li class="docs-toc__label">On this page</li>
           <li><a href="#doc-index" data-toc>Documentation</a></li>
           <li><a href="#live-demo" data-toc>Live viewport</a></li>
+          <li><a href="#overview" data-toc class="docs-toc-overview">Overview</a></li>
+          <li><a href="#setup" data-toc>Getting started</a></li>
         </ul>
         <ul class="docs-toc__group">
           <li class="docs-toc__label">Metrics</li>
@@ -1253,15 +1231,17 @@
           <li><a href="#controls" data-toc>Viewer controls</a></li>
         </ul>
         <ul class="docs-toc__group">
-          <li class="docs-toc__label">Build</li>
-          <li><a href="#setup" data-toc>Rebuild</a></li>
+          <li class="docs-toc__label">Docs &amp; help</li>
           <li><a href="#docs" data-toc>Repository docs</a></li>
           <li><a href="#faq" data-toc>FAQ</a></li>
+          <li><a href="#support" data-toc>Support</a></li>
         </ul>
         <ul class="docs-toc__group">
           <li class="docs-toc__label">Legal</li>
-          <li><a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md" data-toc>EULA</a></li>
-          <li><a href="#support" data-toc>Support</a></li>
+          <li><a href="docs/legal/eula.html">EULA</a></li>
+          <li><a href="docs/legal/privacy.html">Privacy policy</a></li>
+          <li><a href="docs/legal/third-party.html">Third-party notices</a></li>
+          <li><a href="docs/legal/license-iwi-source-available.html">Source-available license</a></li>
         </ul>
       </nav>
     </aside>
@@ -1723,10 +1703,10 @@
           <tr><td><a href="docs/guides/FIRST-TIME-SETUP.md">docs/guides/FIRST-TIME-SETUP.md</a></td><td>First-time setup</td></tr>
           <tr><td><a href="docs/releases/CHANGELOG.md">docs/releases/CHANGELOG.md</a></td><td>Full changelog + metrics</td></tr>
           <tr><td><a href="docs/releases/RELEASE-v1.md">docs/releases/RELEASE-v1.md</a></td><td>v1 scope</td></tr>
-          <tr><td><a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md">docs/legal/EULA.md</a></td><td>End User License Agreement</td></tr>
-          <tr><td><a href="docs/legal/PRIVACY.md" data-legal="docs/legal/PRIVACY.md">docs/legal/PRIVACY.md</a></td><td>Privacy Policy</td></tr>
-          <tr><td><a href="docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md">docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md</a></td><td>License draft</td></tr>
-          <tr><td><a href="docs/legal/THIRD_PARTY.md" data-legal="docs/legal/THIRD_PARTY.md">docs/legal/THIRD_PARTY.md</a></td><td>Third-party notices</td></tr>
+          <tr><td><a href="docs/legal/eula.html">docs/legal/eula.html</a></td><td>End User License Agreement</td></tr>
+          <tr><td><a href="docs/legal/privacy.html">docs/legal/privacy.html</a></td><td>Privacy Policy</td></tr>
+          <tr><td><a href="docs/legal/license-iwi-source-available.html">docs/legal/license-iwi-source-available.html</a></td><td>License draft</td></tr>
+          <tr><td><a href="docs/legal/third-party.html">docs/legal/third-party.html</a></td><td>Third-party notices</td></tr>
           <tr><td><a href="Engine/project-root/README.md">Engine/project-root/README.md</a></td><td>Engine + viewer details</td></tr>
         </tbody>
       </table>
@@ -1805,10 +1785,10 @@
         <div class="site-footer__col">
           <h3>Legal</h3>
           <ul class="site-footer__links">
-            <li><a href="docs/legal/EULA.md" data-legal="docs/legal/EULA.md">End User License Agreement (EULA)</a></li>
-            <li><a href="docs/legal/PRIVACY.md" data-legal="docs/legal/PRIVACY.md">Privacy policy</a></li>
-            <li><a href="docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md" data-legal="docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md">Source-available license (draft)</a></li>
-            <li><a href="docs/legal/THIRD_PARTY.md" data-legal="docs/legal/THIRD_PARTY.md">Third-party notices</a></li>
+            <li><a href="docs/legal/eula.html">End User License Agreement (EULA)</a></li>
+            <li><a href="docs/legal/privacy.html">Privacy policy</a></li>
+            <li><a href="docs/legal/license-iwi-source-available.html">Source-available license (draft)</a></li>
+            <li><a href="docs/legal/third-party.html">Third-party notices</a></li>
           </ul>
         </div>
       </div>
@@ -1830,22 +1810,6 @@
     (function () {
       // PLACEHOLDER — set to your repository root URL (no trailing slash)
       var IWI_GITHUB_REPO = 'https://github.com/IronWillInteractive/GameEngineTestBed';
-      var IWI_GITHUB_BRANCH = 'main';
-      var host = window.location.hostname;
-      var local = host === 'localhost' || host === '127.0.0.1' || host === '';
-      var projectPages = /\.github\.io$/i.test(host);
-      document.querySelectorAll('a[data-legal]').forEach(function (a) {
-        var file = a.getAttribute('data-legal');
-        if (local || projectPages) {
-          a.href = file;
-          a.removeAttribute('target');
-          a.removeAttribute('rel');
-        } else {
-          a.href = IWI_GITHUB_REPO + '/blob/' + IWI_GITHUB_BRANCH + '/' + file;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-        }
-      });
       ['site-github-link', 'site-github-link-footer', 'site-github-link-faq'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.href = IWI_GITHUB_REPO;
@@ -2006,14 +1970,9 @@
       }
 
       function applyTocFilter(q) {
-        var overviewLead = toc.querySelector('.docs-toc-overview');
-        if (overviewLead) {
-          var otext = overviewLead.textContent.trim().toLowerCase();
-          overviewLead.classList.toggle('is-hidden', !!(q && otext.indexOf(q) === -1));
-        }
         toc.querySelectorAll('.docs-toc__group').forEach(function (group) {
           var visible = 0;
-          group.querySelectorAll('a[data-toc]').forEach(function (a) {
+          group.querySelectorAll('a').forEach(function (a) {
             var text = a.textContent.trim().toLowerCase();
             var match = !q || text.indexOf(q) !== -1;
             a.classList.toggle('is-hidden', !match);

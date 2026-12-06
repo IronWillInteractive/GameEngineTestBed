@@ -66,6 +66,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/) + project metrics and st
 32. **GameDev44:** New **Overview** section (README summary, modules, features, **View full README**); reordered content — landing → doc cards → live viewport → overview → getting started.
 33. **GameDev44:** Doc-index **Live viewport** card uses static `docs/design/section-thumb-live-viewport.png` (sky demo capture) instead of cloning the live iframe for thumbnails.
 34. **GameDev44:** Full-width docs main column, homepage zoom guard for embedded previews, and section reorder (`#setup` before metrics tail).
+35. **GameDev44:** Added styled legal pages (`docs/legal/*.html`, `legal.css`, `legal-raw-link.js`) with in-page policy text and GitHub markdown source links; added `docs/legal/PRIVACY.md`.
+36. **GameDev44:** Reordered sidebar TOC to match on-page section order and removed duplicate **Rebuild** link to `#setup`.
 
 ---
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Third-party notices · Iron Will Interactive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="legal.css" />
+</head>
+<body>
+  <div class="legal-shell">
+    <a class="legal-back" href="../../index.html">← Game Engine Test Bed</a>
+    <header class="legal-head">
+      <h1>Third-party components</h1>
+      <p class="legal-meta">Iron Will Interactive — Game Engine Test Bed</p>
+    </header>
+    <article class="legal-article">
+      <p>The engine viewer links against (non-exhaustive; see vcpkg / CMake):</p>
+      <table>
+        <thead><tr><th>Component</th><th>Use</th><th>Typical license</th></tr></thead>
+        <tbody>
+          <tr><td>bgfx, bx, bimg</td><td>Rendering</td><td>BSD-2 / permissive (see upstream)</td></tr>
+          <tr><td>GLFW</td><td>Windowing</td><td>zlib/libpng style</td></tr>
+          <tr><td>glm</td><td>Math</td><td>MIT</td></tr>
+          <tr><td>cgltf / asset loaders</td><td>GLB</td><td>MIT / public domain (see engine/assets)</td></tr>
+          <tr><td>Lua / sol / duktape (if enabled)</td><td>Scripting</td><td>Respective upstream licenses</td></tr>
+        </tbody>
+      </table>
+      <p>You must comply with each library’s license when you redistribute binaries or source.</p>
+      <p>The Web showcase also loads <strong>three.js</strong> and related modules from public CDNs (see demo pages and import maps in <code>index.html</code>).</p>
+      <p class="legal-raw">View markdown source on GitHub: <a data-legal-raw="THIRD_PARTY.md" href="THIRD_PARTY.md">THIRD_PARTY.md</a></p>
+    </article>
+  </div>
+  <script src="legal-raw-link.js"></script>
+</body>
+</html>
