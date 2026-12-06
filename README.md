@@ -81,6 +81,45 @@ flowchart TB
   Render -.-|"bgfx family; different binary"| Viewport
 ```
 
+```text
+GameEngineTestBed/
+├── README.md
+├── index.html
+├── .gitignore
+├── .gitattributes
+├── setup-engine.ps1          # entry → Engine/project-root/setup-all.ps1
+├── scripts/
+│   └── setup-engine.bat
+├── showcase/
+│   ├── showcase-iframe.mjs
+│   └── showcase-bg.mjs
+├── demos/                    # WebGPU slides (sky, skinning, volumetric, jolt)
+├── docs/
+│   ├── guides/               # FIRST-TIME-SETUP.md, MODULAR-ARCHITECTURE.md
+│   ├── legal/                # EULA.md, THIRD_PARTY.md, …
+│   └── releases/             # CHANGELOG.md, RELEASE-v1.md
+└── Engine/
+    └── project-root/
+        ├── CMakeLists.txt
+        ├── setup-all.ps1
+        ├── apps/
+        │   ├── viewer/       # engine_viewer (main.cpp)
+        │   └── test_flight/
+        ├── core/
+        │   ├── CMakeLists.txt
+        │   └── engine/
+        │       ├── platform/
+        │       └── core/
+        └── modules/
+            ├── CMakeLists.txt
+            └── engine/
+                ├── render/   # bgfx + shaders/
+                ├── physics/  # Jolt
+                ├── editor/
+                ├── assets/
+                └── blueprint/
+```
+
 | Area | Location |
 |------|----------|
 | Engine + viewer | `Engine\project-root\` (`core\`, `modules\`) |
