@@ -45,6 +45,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/) + project metrics and st
 
 18. **GameDev44:** Replaced the small top-right icon with a fixed bottom-right **View source code on GitHub** bar + large Octicon hit target (`site-github-fab`), styled to match site chrome without covering demo controls (`z-index` above overlays, safe-area padding).
 
+### Per-demo viewport controls (GameDev44)
+
+19. **GameDev44:** Added `demos/css/viewport-chrome.css` — in-iframe viewport root, hint bar, and z-index for lil-gui / Stats inside each demo.
+20. **GameDev44:** `demos/sky.html` — viewport shell + hint for orbit and lil-gui panels (atmosphere, sun, clouds); canvas mounted under `#demo-viewport-root`.
+21. **GameDev44:** `demos/skinning.html` — viewport shell + hint documenting lil-gui animation controls and FPS (no new global UI).
+22. **GameDev44:** `demos/volumetric.html` — viewport shell + hint for OrbitControls only (orbit + scroll zoom); no GUI added (demo has none).
+23. **GameDev44:** `demos/jolt.html` — viewport shell + hint for orbit, zoom, and FPS; Stats kept inside the demo viewport.
+24. **GameDev44:** Bumped slideshow demo cache tag to `v=185` in `showcase/showcase-iframe.mjs`.
+
 ---
 
 ## Project metrics (snapshot 2026-12-06)

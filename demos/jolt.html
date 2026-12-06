@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
   <link type="text/css" rel="stylesheet" href="css/main.css">
+  <link type="text/css" rel="stylesheet" href="css/viewport-chrome.css">
   <script type="importmap">
   {
     "imports": {
@@ -16,7 +17,10 @@
   </script>
 </head>
 <body>
-  <div id="info">three.js physics — jolt instancing</div>
+  <div id="demo-viewport-root">
+    <div id="info">three.js physics — jolt instancing</div>
+    <p class="demo-viewport-hint">Drag to orbit · scroll to zoom · FPS top-left</p>
+  </div>
   <script type="module">
 
 import * as THREE from 'three/webgpu';
@@ -109,10 +113,11 @@ async function init() {
   renderer.setSize( window.innerWidth, window.innerHeight );
   renderer.setAnimationLoop( animate );
   renderer.shadowMap.enabled = true;
-  document.body.appendChild( renderer.domElement );
+  const viewportRoot = document.getElementById( 'demo-viewport-root' );
+  viewportRoot.appendChild( renderer.domElement );
 
   stats = new Stats();
-  document.body.appendChild( stats.dom );
+  viewportRoot.appendChild( stats.dom );
 
   const controls = new OrbitControls( camera, renderer.domElement );
   controls.target.y = 0.5;

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
   <link type="text/css" rel="stylesheet" href="css/main.css">
+  <link type="text/css" rel="stylesheet" href="css/viewport-chrome.css">
   <script type="importmap">
   {
     "imports": {
@@ -16,7 +17,10 @@
   </script>
 </head>
 <body>
-  <div id="info">three.js — sky + sun shader (WebGPU)</div>
+  <div id="demo-viewport-root">
+    <div id="info">three.js — sky + sun shader (WebGPU)</div>
+    <p class="demo-viewport-hint">Drag to orbit · right panel: atmosphere, colors, sun, clouds, exposure</p>
+  </div>
   <script type="module">
 
 import * as THREE from 'three/webgpu';
@@ -131,8 +135,6 @@ function initSky() {
   folderClouds.add( effectController, 'cloudSpeed', 0, 0.0002, 0.000001 ).name( 'drift speed' ).onChange( guiChanged );
   folderClouds.open();
 
-  gui.domElement.style.zIndex = '10';
-
   guiChanged();
 
 }
@@ -160,7 +162,7 @@ async function init() {
   renderer.setAnimationLoop( animate );
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.0536;
-  document.body.appendChild( renderer.domElement );
+  document.getElementById( 'demo-viewport-root' ).appendChild( renderer.domElement );
 
   const controls = new OrbitControls( camera, renderer.domElement );
   controls.enableZoom = false;

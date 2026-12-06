@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
   <link type="text/css" rel="stylesheet" href="css/main.css">
+  <link type="text/css" rel="stylesheet" href="css/viewport-chrome.css">
   <style>
     .control-inactive button { color: #888; }
   </style>
@@ -17,8 +18,11 @@
   </script>
 </head>
 <body>
-  <div id="container"></div>
-  <div id="info">three.js — skeletal additive animation blending</div>
+  <div id="demo-viewport-root">
+    <div id="container"></div>
+    <div id="info">three.js — skeletal additive animation blending</div>
+    <p class="demo-viewport-hint">Drag to orbit · right panel: base actions, additive weights, time scale · FPS top-left</p>
+  </div>
   <script type="module">
 
 import * as THREE from 'three';

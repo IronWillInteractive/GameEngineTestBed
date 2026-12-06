@@ -1,6 +1,6 @@
 /** Rotates official three.js demo pages inside the viewport iframe (double-buffer preload). */
 const SLIDE_MS = 100_000;
-const CACHE_TAG = 'v=184';
+const CACHE_TAG = 'v=185';
 const LOAD_TIMEOUT_MS = 45_000;
 const NAV_DEBOUNCE_MS = 250;
 

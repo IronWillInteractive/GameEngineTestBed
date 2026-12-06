@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
   <link type="text/css" rel="stylesheet" href="css/example.css">
+  <link type="text/css" rel="stylesheet" href="css/viewport-chrome.css">
   <script type="importmap">
   {
     "imports": {
@@ -16,7 +17,10 @@
   </script>
 </head>
 <body>
-  <div id="info">three.js — volumetric lighting rect area</div>
+  <div id="demo-viewport-root">
+    <div id="info">three.js — volumetric lighting rect area</div>
+    <p class="demo-viewport-hint">Drag to orbit · scroll to zoom (distance 5–200)</p>
+  </div>
   <script type="module">
 
 import * as THREE from 'three/webgpu';
@@ -90,7 +94,7 @@ async function init() {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 2;
   renderer.shadowMap.enabled = true;
-  document.body.appendChild( renderer.domElement );
+  document.getElementById( 'demo-viewport-root' ).appendChild( renderer.domElement );
 
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera( 60, window.innerWidth / window.innerHeight, 0.1, 250 );

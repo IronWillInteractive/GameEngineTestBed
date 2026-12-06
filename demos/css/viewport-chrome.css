@@ -1,0 +1,42 @@
+/* Per-demo viewport chrome (inside iframe slideshow). */
+#demo-viewport-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+#demo-viewport-root canvas {
+  display: block;
+}
+
+.demo-viewport-hint {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 8;
+  margin: 0;
+  padding: 7px 11px;
+  max-width: min(22rem, calc(100% - 20px));
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 12, 18, 0.82);
+  color: #e8ecf1;
+  font: 600 12px/1.4 Arial, Helvetica, sans-serif;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+
+#demo-viewport-root #info {
+  z-index: 7;
+}
+
+#demo-viewport-root .lil-gui,
+body > .lil-gui {
+  z-index: 9 !important;
+}
+
+#demo-viewport-root .stats,
+body > .stats {
+  z-index: 9 !important;
+}
