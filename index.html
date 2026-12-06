@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Iron Will Interactive — Game Engine Test Bed. Showcase metrics, changelog, and v1 build record." />
+  <title>Iron Will Interactive · Engine Showcase Record</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #06080c;
+      --bg2: #0c1018;
+      --panel: #121820;
+      --border: #2a3544;
+      --text: #e8ecf1;
+      --muted: #8b97a8;
+      --accent: #e07a3a;
+      --accent2: #4db8ff;
+      --good: #5cd67a;
+      --warn: #f0c040;
+      --mono: "Cascadia Code", "Consolas", "Lucida Console", monospace;
+      --sans: "Segoe UI", system-ui, sans-serif;
+      --radius: 10px;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      --page-gutter: clamp(1.35rem, 3.5vw, 3rem);
+      --page-top: clamp(3.5rem, 5.5vw, 4.75rem);
+      --content-readable: 48rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      position: relative;
+      width: 100%;
+      max-width: none;
+      margin: 0 auto;
+      padding: var(--page-top) var(--page-gutter) 6rem;
+    }
+    #live-demo {
+      padding: 0.85rem 0.85rem 1.05rem;
+      margin: 0 calc(var(--page-gutter) * -1) 2rem;
+      width: calc(100% + var(--page-gutter) * 2);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: none;
+      border-right: none;
+      border-radius: 0;
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 900px) {
+      #live-demo {
+        margin-left: calc(50% - 50vw);
+        margin-right: calc(50% - 50vw);
+        width: 100vw;
+        padding-left: max(var(--page-gutter), calc((100vw - 100%) / 2));
+        padding-right: max(var(--page-gutter), calc((100vw - 100%) / 2));
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+    #live-demo h2 { margin-top: 0.25rem; }
+    .demo-stage {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+    #demo-viewport-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 260px;
+      max-height: min(72vh, 620px);
+    }
+    @media (min-width: 1400px) {
+      #demo-viewport-frame { max-height: min(78vh, 920px); }
+    }
+    #demo-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    #demo-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.75);
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+    #demo-loading.hidden { display: none; }
+    .demo-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      pointer-events: none;
+      padding: 0.55rem 0.75rem;
+    }
+    .demo-overlay-top {
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, transparent 100%);
+    }
+    .demo-overlay-bottom {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, transparent 100%);
+    }
+    #demo-title {
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: min(70%, 420px);
+    }
+    #demo-timer {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--warn);
+      min-width: 7.5rem;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    #demo-hint {
+      margin: 0 0 0.45rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.35;
+    }
+    header.hero, section:not(#live-demo), nav.sticky, footer, table, details, .stat, .ctrl-card, .note {
+      background: rgba(12, 16, 24, 0.92);
+    }
+    header.hero { background: var(--bg2); }
+    nav.sticky { background: rgba(6, 8, 12, 0.88); }
+    table, .stat, details, .ctrl-card {
+      box-shadow: var(--shadow);
+    }
+    section { border-radius: var(--radius); padding: 0.25rem 0.75rem 1rem; margin-bottom: 1.25rem; }
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: auto;
+    }
+    .demo-controls button {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .demo-controls button:hover { border-color: var(--accent2); }
+    #demo-dots { display: flex; gap: 0.35rem; margin-left: 0.25rem; }
+    #demo-dots .dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    #demo-dots .dot.active { background: var(--accent); border-color: var(--accent); }
+    a { color: var(--accent2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .site-github {
+      position: fixed;
+      top: var(--page-gutter);
+      right: var(--page-gutter);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(12, 16, 24, 0.92);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .site-github:hover {
+      text-decoration: none;
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+    .site-github svg {
+      width: 1.35rem;
+      height: 1.35rem;
+      fill: currentColor;
+    }
+    nav.sticky .legal-nav a {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    nav.sticky .legal-nav a:hover { color: var(--accent2); }
+    .support-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0.75rem 0 0;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(12, 16, 24, 0.6);
+    }
+    .support-line strong { color: var(--text); font-weight: 600; }
+    header.hero {
+      padding: 1.25rem 3.25rem 2rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: visible;
+    }
+    header.hero::after {
+      content: "";
+      position: absolute;
+      inset: -40% -20% auto;
+      height: 120%;
+      background: radial-gradient(ellipse at 30% 20%, rgba(224, 122, 58, 0.15), transparent 55%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 5vw, 2.75rem);
+      font-weight: 700;
+      margin: 0.35rem 0 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      color: var(--muted);
+      max-width: min(var(--content-readable), 100%);
+      font-size: 1.05rem;
+    }
+    .readable { max-width: min(var(--content-readable), 100%); }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg2);
+      color: var(--muted);
+    }
+    .badge strong { color: var(--text); }
+    nav.sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(6, 8, 12, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 calc(50% - 50vw) 2rem;
+      padding: 0.65rem var(--page-gutter);
+      width: 100vw;
+      box-sizing: border-box;
+    }
+    nav.sticky ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      font-size: 0.82rem;
+    }
+    nav.sticky a { color: var(--muted); }
+    nav.sticky a:hover { color: var(--accent2); text-decoration: none; }
+    section { margin-bottom: 2.5rem; }
+    h2 {
+      font-size: 1.35rem;
+      margin: 0 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h2::before {
+      content: "";
+      width: 4px;
+      height: 1.1em;
+      background: linear-gradient(var(--accent), var(--accent2));
+      border-radius: 2px;
+    }
+    h3 { font-size: 1rem; margin: 1.25rem 0 0.5rem; color: var(--accent2); }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .stat .val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .stat .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .stat.highlight { border-color: rgba(224, 122, 58, 0.45); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--bg2); color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .bar-row { margin-bottom: 0.65rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.25rem; }
+    .bar-track {
+      height: 8px;
+      background: var(--bg2);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+    details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.65rem;
+      overflow: hidden;
+    }
+    details summary {
+      cursor: pointer;
+      padding: 0.85rem 1rem;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details summary::after { content: "+"; color: var(--accent); font-family: var(--mono); }
+    details[open] summary::after { content: "−"; }
+    details .inner { padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
+    ol.steps { margin: 0.5rem 0 0; padding-left: 1.25rem; color: var(--muted); font-size: 0.88rem; }
+    ol.steps li { margin-bottom: 0.35rem; }
+    ol.steps code, p code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--bg2);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      color: var(--accent2);
+    }
+    .controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+    .ctrl-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-size: 0.85rem;
+    }
+    .ctrl-card kbd {
+      font-family: var(--mono);
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    details.faq-minor {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      margin: 0.75rem 0 0;
+    }
+    details.faq-minor summary {
+      font-weight: 400;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0.35rem 0;
+      opacity: 0.75;
+    }
+    details.faq-minor .inner {
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--muted);
+      opacity: 0.85;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media (min-width: 768px) {
+      .two-col { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 1280px) {
+      .grid-stats { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    }
+    @media (min-width: 1920px) {
+      .controls { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    }
+    .note {
+      background: rgba(240, 192, 64, 0.08);
+      border: 1px solid rgba(240, 192, 64, 0.35);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    GITHUB_REPO_PLACEHOLDER: replace IWI_GITHUB_REPO in the script below with your real repo, e.g.
+    https://github.com/IronWillInteractive/GameEngineTestBed
+  -->
+  <a id="site-github-link" class="site-github" href="https://github.com/IronWillInteractive/GameEngineTestBed" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub" title="Source on GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.18.82.63-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.51-1.04 2.18-.82 2.18-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+    </svg>
+  </a>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow"><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer" style="color:inherit;">Iron Will Interactive</a> · Showcase record</p>
+      <h1>Game Engine Test Bed</h1>
+      <p class="tagline">
+        v1 public milestone — C++17, bgfx, GLFW GLB viewer with native overlay toolbar, gizmo, and fly camera.
+        Runnable showcase source, not a shipped game runtime. Snapshot <strong>2026-12-06</strong>.
+        Use the <a href="#live-demo">live viewport</a> below for interactive <strong>three.js</strong> demos (sky, skinning, Jolt, volumetrics).
+      </p>
+      <div class="badges">
+        <span class="badge"><strong>C++17</strong></span>
+        <span class="badge"><strong>bgfx</strong></span>
+        <span class="badge"><strong>GLFW</strong></span>
+        <span class="badge"><strong>cgltf</strong></span>
+        <span class="badge">v1.0.0-showcase</span>
+        <span class="badge"><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:none;"><strong>Iron Will Interactive</strong></a></span>
+      </div>
+    </header>
+
+    <section id="live-demo" class="interactive">
+      <h2>Live three.js viewport</h2>
+      <p style="color:var(--muted);font-size:0.9rem;margin:-0.25rem 0 0.75rem;">
+        Drag inside the frame to orbit. Slideshow advances every 100s — or use the controls below.
+      </p>
+      <div class="demo-stage">
+        <div id="demo-viewport-frame">
+          <iframe id="demo-iframe" title="three.js official examples" src="demos/sky.html?v=181"></iframe>
+          <div id="demo-loading" aria-live="polite">Loading demo…</div>
+          <div class="demo-overlay demo-overlay-top">
+            <span id="demo-title">Starting…</span>
+            <span id="demo-timer" aria-hidden="true">—</span>
+          </div>
+          <div class="demo-overlay demo-overlay-bottom">
+            <p id="demo-hint">Drag to orbit · slideshow every 100s</p>
+            <div class="demo-controls">
+              <button type="button" id="demo-prev">Prev</button>
+              <button type="button" id="demo-pause">Pause</button>
+              <button type="button" id="demo-next">Next</button>
+              <span id="demo-dots" role="tablist" aria-label="Demo slides"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="sticky" aria-label="On this page">
+      <ul>
+        <li><a href="#live-demo">Live demo</a></li>
+        <li><a href="#totals">Totals</a></li>
+        <li><a href="#git">Git</a></li>
+        <li><a href="#loc">Lines of code</a></li>
+        <li><a href="#modules">Modules</a></li>
+        <li><a href="#buckets">Work buckets</a></li>
+        <li><a href="#v1">v1 deep dive</a></li>
+        <li><a href="#history">Version history</a></li>
+        <li><a href="#controls">Controls</a></li>
+        <li><a href="#setup">Setup</a></li>
+        <li><a href="#docs">Docs</a></li>
+        <li class="legal-nav" aria-label="Legal"><a href="EULA.md" data-legal="EULA.md">EULA</a></li>
+        <li class="legal-nav"><a href="PRIVACY.md" data-legal="PRIVACY.md">Privacy</a></li>
+        <li class="legal-nav"><a href="#support">Support</a></li>
+      </ul>
+    </nav>
+
+    <section id="totals">
+      <h2>Totals at a glance</h2>
+      <div class="grid-stats">
+        <div class="stat highlight"><div class="val">~77</div><div class="lbl">Discrete v1 tasks documented</div></div>
+        <div class="stat highlight"><div class="val">52</div><div class="lbl">Engine source files (.cpp, .hpp, .h, .sc, .lua, .ps1, .bat)</div></div>
+        <div class="stat highlight"><div class="val">~6,851</div><div class="lbl">Total lines (excl. .env, node_modules)</div></div>
+        <div class="stat"><div class="val">20</div><div class="lbl">C++ .cpp · ~5,771 lines</div></div>
+        <div class="stat"><div class="val">17</div><div class="lbl">Headers .hpp + .h · ~710 lines</div></div>
+        <div class="stat"><div class="val">10</div><div class="lbl">Shaders .sc · ~70 lines</div></div>
+        <div class="stat"><div class="val">4</div><div class="lbl">CMakeLists.txt</div></div>
+        <div class="stat"><div class="val">11</div><div class="lbl">Public .md docs · ~444 lines</div></div>
+        <div class="stat"><div class="val">1,288</div><div class="lbl">Active editor (12 files, no ui/)</div></div>
+        <div class="stat"><div class="val">~2,931</div><div class="lbl">ImGui/UI off build (reference)</div></div>
+        <div class="stat"><div class="val">2 / 5</div><div class="lbl">Git commits main / all refs</div></div>
+        <div class="stat"><div class="val">+578</div><div class="lbl">Uncommitted est. on 8907ead (−219)</div></div>
+      </div>
+      <p class="note" style="margin-top:1rem;">
+        <strong>Languages in engineering:</strong> C++17, bgfx shader (.sc), CMake, PowerShell, batch, Lua, Markdown, JSON (vcpkg manifest).
+      </p>
+    </section>
+
+    <section id="git">
+      <h2>Git history</h2>
+      <table>
+        <thead><tr><th>Metric</th><th class="num">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Commits on <code>main</code></td><td class="num">2</td></tr>
+          <tr><td>Commits all branches (incl. WIP)</td><td class="num">5</td></tr>
+          <tr><td>Organization</td><td class="num"><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">Iron Will Interactive</a></td></tr>
+          <tr><td>First commit</td><td class="num">2026-11-29 <code>096b155</code></td></tr>
+          <tr><td>Latest <code>main</code></td><td class="num">2026-12-06 <code>8907ead</code></td></tr>
+          <tr><td>Diff <code>096b155</code> → <code>8907ead</code></td><td class="num">1,576 files · +634,663 / −13</td></tr>
+          <tr><td>Uncommitted session (est.)</td><td class="num">16 files · +578 / −219</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:0.75rem;">
+        Large diff includes vendored/offline UI sources and binaries — not hand-typed LOC for the core engine.
+        Older commit metadata may still show a legacy author string until commits are replayed under Iron Will Interactive.
+      </p>
+    </section>
+
+    <section id="loc">
+      <h2>Lines of code by type</h2>
+      <div class="two-col">
+        <table>
+          <thead><tr><th>Type</th><th class="num">Files</th><th class="num">Lines</th></tr></thead>
+          <tbody>
+            <tr><td>C++ .cpp</td><td class="num">20</td><td class="num">5,771</td></tr>
+            <tr><td>C++ .hpp</td><td class="num">15</td><td class="num">544</td></tr>
+            <tr><td>C .h</td><td class="num">2</td><td class="num">166</td></tr>
+            <tr><td>Shader .sc</td><td class="num">10</td><td class="num">70</td></tr>
+            <tr><td>PowerShell</td><td class="num">3</td><td class="num">264</td></tr>
+            <tr><td>Batch</td><td class="num">1</td><td class="num">25</td></tr>
+            <tr><td>Lua</td><td class="num">1</td><td class="num">11</td></tr>
+            <tr><td><strong>Subtotal</strong></td><td class="num"><strong>52</strong></td><td class="num"><strong>~6,851</strong></td></tr>
+          </tbody>
+        </table>
+        <div>
+          <h3>Key editor files (lines)</h3>
+          <table>
+            <thead><tr><th>File</th><th class="num">Lines</th></tr></thead>
+            <tbody>
+              <tr><td><code>TransformGizmo.cpp</code></td><td class="num">331</td></tr>
+              <tr><td><code>EditorViewportCamera.cpp</code></td><td class="num">251</td></tr>
+              <tr><td><code>EditorModule.cpp</code></td><td class="num">202</td></tr>
+              <tr><td><code>ViewerToolbar.cpp</code></td><td class="num">131</td></tr>
+              <tr><td><code>ViewportRay.cpp</code></td><td class="num">78</td></tr>
+              <tr><td><code>EditorSceneGrid.cpp</code></td><td class="num">44</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <h2>C++ module footprint</h2>
+      <table>
+        <thead><tr><th>Module</th><th class="num">Lines (approx.)</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>engine/editor/</code> (active)</td><td class="num">1,288</td><td>Camera, gizmo, toolbar, module, grid, ray pick</td></tr>
+          <tr><td><code>engine/editor/ui/</code> (off build)</td><td class="num">2,931</td><td>ImGui shell experiment</td></tr>
+          <tr><td><code>engine/render/</code></td><td class="num">617</td><td>bgfx mesh, lines, textures</td></tr>
+          <tr><td><code>engine/platform/</code></td><td class="num">331</td><td>GLFW window, input, wheel hook</td></tr>
+          <tr><td><code>engine/assets/</code></td><td class="num">533</td><td>GLTF mesh + blueprint glue</td></tr>
+          <tr><td><code>engine/blueprint/</code></td><td class="num">78</td><td>Vehicle blueprint sample</td></tr>
+          <tr><td><code>apps/viewer/</code></td><td class="num">211</td><td><code>engine_viewer</code> entry</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="buckets">
+      <h2>What went into each major bucket</h2>
+      <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Step counts match numbered lists in <a href="docs/releases/CHANGELOG.md">CHANGELOG.md</a>. Max bucket = 14 steps.</p>
+      <div id="bucket-bars"></div>
+    </section>
+
+    <section id="v1">
+      <h2>v1.0.0-showcase — deep dive</h2>
+      <p><strong>Theme:</strong> First public showcase — runnable exe + full source, not production game runtime.</p>
+
+      <details open>
+        <summary>Floor grid &amp; character placement <span>6 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Added <code>EditorSceneGrid.hpp/.cpp</code> — XZ grid, major/minor spacing, axis accent lines.</li>
+            <li>Hooked grid draw in <code>main.cpp</code> before mesh pass (<code>drawGizmoLines</code>).</li>
+            <li>Extended <code>meshWorldBounds()</code> to output min/max for planting.</li>
+            <li>Computed <code>plantOnGrid</code> offset so bind-pose feet sit on Y = 0.</li>
+            <li>Set orbit focus to torso height at world origin after plant.</li>
+            <li>Registered <code>EditorSceneGrid.cpp</code> in <code>engine/CMakeLists.txt</code>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>ViewerToolbar polish <span>8 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Resized panel padding and button geometry (<code>kButtonW/H</code>, title strip).</li>
+            <li>Added <code>appendOutline()</code> for panel and button borders.</li>
+            <li>Per-button hover states without changing hit logic.</li>
+            <li>Separated fly-speed strip (read-only display).</li>
+            <li>Tuned dbgText columns/attributes (<code>IRON WILL VIEWER</code> header).</li>
+            <li>Aligned debug text rows to new layout (cols 3–8).</li>
+            <li>Wheel still updates fly speed over toolbar chrome.</li>
+            <li>Window title via <code>EditorModule</code> — <code>fly %.1f u/s</code> suffix.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>Gizmo &amp; modes (G / R / S) + undo <span>11 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Remapped modes: <strong>G</strong> translate, <strong>R</strong> rotate, <strong>S</strong> scale (not while RMB fly).</li>
+            <li>Rotation ring geometry (32 segments × 3 axes) in <code>buildLineGeometry()</code>.</li>
+            <li>Ring picking via ray vs tessellated circle segments.</li>
+            <li>Screen-space ring drag (<code>atan2</code> in NDC) for rotate mode.</li>
+            <li>Translate/scale axis drag unchanged (screen-axis delta).</li>
+            <li>Undo stacks in <code>EditorModule</code> (<code>TransformSnapshot</code> on drag end).</li>
+            <li>Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z wiring in <code>update()</code>.</li>
+            <li>G/R/S edge detection in shortcut loop when editor active.</li>
+            <li>Legacy W/E/R map removed from shortcuts.</li>
+            <li>Help text updated in <code>printHelp()</code>.</li>
+            <li>Snap + shift boost on gizmo preserved.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>Fly camera &amp; input <span>14 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Win32 <code>WM_MOUSEWHEEL</code> subclass on GLFW HWND.</li>
+            <li><code>g_activeWindow</code> + <code>ensureWheelHook()</code> in <code>pollEvents()</code>.</li>
+            <li>Scroll applies ±0.5 <code>flyMoveSpeed</code> when editor on (incl. RMB fly).</li>
+            <li>Removed <code>!rmb</code> gate that blocked wheel while flying.</li>
+            <li>Fixed scroll after bgfx init (no bad GLFW user-pointer reliance).</li>
+            <li>Shift/Ctrl fly boost only with RMB + W/S.</li>
+            <li>RMB look + WASD in <code>updateFreecamMove()</code>.</li>
+            <li>MMB pan orbit/fly paths kept.</li>
+            <li><code>`</code> toggle editor; Shift+F1 freecam.</li>
+            <li>Orbit damping + distance scroll when editor off.</li>
+            <li><code>blockCameraInput</code> when toolbar UI blocks.</li>
+            <li>Gizmo drag blocks camera.</li>
+            <li>Title bar live speed update each frame.</li>
+            <li>Toolbar + title show same <code>flyMoveSpeed</code>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>Build, setup, repo <span>10 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Rewrote <code>setup-all.ps1</code> — Doctor, winget deps, vcpkg bootstrap.</li>
+            <li>Added <code>-Viewer</code>, <code>-Reconfigure</code>; removed auto <code>git init</code> on setup.</li>
+            <li><code>setup-engine.ps1</code> + <code>setup-engine.bat</code> at repo root.</li>
+            <li><code>FIRST-TIME-SETUP.md</code> for newcomers.</li>
+            <li>Move-only cleanup to <code>MISC_before_delete/</code> + <code>MANIFEST.md</code>.</li>
+            <li>Local IDE folders gitignored; planning docs excluded from public push.</li>
+            <li>Root + engine <code>.gitignore</code> expanded (rebuild-friendly <code>.env/</code>).</li>
+            <li><code>README.md</code> (root + engine) refresh.</li>
+            <li><code>DISTRIBUTION.md</code> portable folder list.</li>
+            <li><code>THIRD_PARTY.md</code> + license draft under <code>docs/legal/</code>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>Docs &amp; release <span>9 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>First-person header comments on viewer/camera/toolbar paths.</li>
+            <li><code>RELEASE-v1.md</code> scope statement.</li>
+            <li><code>CHANGELOG.md</code> metrics + history.</li>
+            <li><code>docs/README.md</code> index.</li>
+            <li>Diagnostics-only headers quarantined from public tree.</li>
+            <li>Public docs scrubbed of local-only IDE paths.</li>
+            <li>Changelog and credits under Iron Will Interactive.</li>
+            <li>GameEngineTestBed GitHub remote prepared locally.</li>
+            <li>Rebuild path documented — gitignored <code>.env</code> is one script away.</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <section id="history">
+      <h2>Version history</h2>
+
+      <details>
+        <summary>0.3.0 · <code>8907ead</code> — Restore pre-ImGui viewer <span>12 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Reverted active link to ImGui / docking shell on <code>main</code>.</li>
+            <li>Restored <code>ViewerToolbar</code> update/draw in <code>EditorModule</code>.</li>
+            <li>Single backbuffer <code>beginScene</code> / <code>endFrame</code> order.</li>
+            <li>Mesh + gizmo lines + overlay submit order fixed.</li>
+            <li>Wireframe: <code>wireIbh</code> + <code>fs_wire.sc</code> line list.</li>
+            <li>Toolbar toggles wireframe / base color map.</li>
+            <li><code>EditorViewportCamera</code> fly + orbit.</li>
+            <li><code>TransformGizmo</code> axis pick + translate drag.</li>
+            <li>CMake copy rules: shaders, GLB, texture beside exe.</li>
+            <li><code>Capture-EngineViewer.ps1</code> + screenshot dir.</li>
+            <li><code>vcpkg.json</code> imgui feature removed from default viewer.</li>
+            <li>Window title <strong>Engine MVP - GLB viewer</strong> for capture script.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>0.2.0 — branch <code>editor-ui-broken</code> (not on main) <span>9 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>ImGui + docking vcpkg feature set (reference only).</li>
+            <li><code>EditorShell.cpp</code> — DockSpaceOverViewport.</li>
+            <li><code>ImGuiBgfx.cpp</code> + GLFW integration.</li>
+            <li>Scene color render target.</li>
+            <li>ImGui <code>Image</code> sampling scene texture.</li>
+            <li>Secondary bgfx views (scene vs UI).</li>
+            <li>Deferred DockBuilder layout experiments.</li>
+            <li>Crash tracing on <code>bgfx::frame</code>.</li>
+            <li>Rolled back: offscreen RT + ImGui on D3D11 — branch kept for reference.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details>
+        <summary>0.1.0 · <code>096b155</code> — Initial skeleton <span>18 steps</span></summary>
+        <div class="inner">
+          <ol class="steps">
+            <li>Root <code>CMakeLists.txt</code> — C++17, script options.</li>
+            <li><code>engine/CMakeLists.txt</code> — sublibs split.</li>
+            <li><code>engine_platform</code> — GLFW window.</li>
+            <li><code>engine_render</code> — bgfx mesh, lines.</li>
+            <li><code>engine_assets</code> — GLTF via cgltf.</li>
+            <li><code>engine_editor</code> — camera stubs.</li>
+            <li><code>engine_blueprint</code> — Lua vehicle sample.</li>
+            <li><code>apps/viewer/main.cpp</code> — load mesh, loop.</li>
+            <li><code>apps/test_flight</code> scaffold.</li>
+            <li>Shader <code>.sc</code> sources.</li>
+            <li><code>vcpkg.json</code> dependencies.</li>
+            <li>First <code>setup-all.ps1</code>.</li>
+            <li><code>content/</code> tree.</li>
+            <li>DCC handoff docs.</li>
+            <li>Editor UI roadmap doc.</li>
+            <li>Jolt FetchContent placeholder.</li>
+            <li><code>.gitignore</code> for <code>.env/</code>.</li>
+            <li>Initial git commit.</li>
+          </ol>
+        </div>
+      </details>
+
+      <h3>Pre-git / content (not in commit metrics)</h3>
+      <ul style="color:var(--muted);font-size:0.88rem;">
+        <li>Sandbox character <code>SKM_BASP_SandboxCharacter.glb</code> + base color texture.</li>
+        <li><code>examples/</code> WebGL labs (caustics, glass, SDF, jello) for rendering R&amp;D.</li>
+        <li>Unreal PZO kept as separate workspace reference.</li>
+      </ul>
+    </section>
+
+    <section id="controls">
+      <h2>Viewer controls (preserve)</h2>
+      <div class="controls">
+        <div class="ctrl-card"><strong>Fly speed</strong><br>Scroll wheel ±0.5 u/s (1–64). Title bar + toolbar readout.</div>
+        <div class="ctrl-card"><strong>RMB fly</strong><br>Look + WASD. <kbd>Shift</kbd>/<kbd>Ctrl</kbd> boost/slow only with W/S.</div>
+        <div class="ctrl-card"><strong>Gizmo</strong><br><kbd>G</kbd> move · <kbd>R</kbd> rotate · <kbd>S</kbd> scale (when not RMB flying).</div>
+        <div class="ctrl-card"><strong>Undo</strong><br><kbd>Ctrl</kbd>+<kbd>Z</kbd> · <kbd>Ctrl</kbd>+<kbd>Y</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></div>
+        <div class="ctrl-card"><strong>Editor</strong><br><kbd>`</kbd> toggle overlay · <kbd>Shift</kbd>+<kbd>F1</kbd> freecam.</div>
+        <div class="ctrl-card"><strong>Wireframe</strong><br>Dedicated line-list shader path, not debug-only flag.</div>
+      </div>
+      <p class="note"><strong>v1 build policy:</strong> ImGui is not linked on <code>main</code>. Sources under <code>engine/editor/ui/</code> are reference only.</p>
+    </section>
+
+    <section id="setup">
+      <h2>Rebuild after clone</h2>
+      <pre style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;overflow:auto;font-family:var(--mono);font-size:0.85rem;"><code>.\setup-engine.ps1 -Viewer</code></pre>
+      <p style="color:var(--muted);font-size:0.9rem;">
+        Recreates gitignored <code>.env/vcpkg</code>, build tree, and <code>engine_viewer.exe</code>.
+        Engine lives at <code>Engine/project-root/</code>.
+      </p>
+    </section>
+
+    <section id="docs">
+      <h2>Repository docs (markdown)</h2>
+      <table>
+        <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><a href="README.md">README.md</a></td><td>Workspace entry</td></tr>
+          <tr><td><a href="docs/guides/FIRST-TIME-SETUP.md">docs/guides/FIRST-TIME-SETUP.md</a></td><td>First-time setup</td></tr>
+          <tr><td><a href="docs/releases/CHANGELOG.md">docs/releases/CHANGELOG.md</a></td><td>Full changelog + metrics</td></tr>
+          <tr><td><a href="docs/releases/RELEASE-v1.md">docs/releases/RELEASE-v1.md</a></td><td>v1 scope</td></tr>
+          <tr><td><a href="EULA.md" data-legal="EULA.md">EULA.md</a></td><td>End User License Agreement</td></tr>
+          <tr><td><a href="PRIVACY.md" data-legal="PRIVACY.md">PRIVACY.md</a></td><td>Privacy Policy</td></tr>
+          <tr><td><a href="docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md">docs/legal/LICENSE-IWI-SOURCE-AVAILABLE.md</a></td><td>License draft</td></tr>
+          <tr><td><a href="docs/THIRD_PARTY.md">docs/THIRD_PARTY.md</a></td><td>Third-party notices</td></tr>
+          <tr><td><a href="Engine/project-root/README.md">Engine/project-root/README.md</a></td><td>Engine + viewer details</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p>Maintained by <strong><a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">Iron Will Interactive</a></strong>.</p>
+      <p>
+        <a href="EULA.md" data-legal="EULA.md">EULA</a> ·
+        <a href="PRIVACY.md" data-legal="PRIVACY.md">Privacy Policy</a> ·
+        <a id="site-github-link-footer" href="https://github.com/IronWillInteractive/GameEngineTestBed" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <p id="support" class="support-line">
+        <strong>Optional support</strong> — Donations are <strong>not required</strong>. Tips help Iron Will focus on this engine as a main priority and ship more updates when feasible (daily or nightly builds when possible) via
+        <a href="https://cash.app/$4sterCash" target="_blank" rel="noopener noreferrer">Cash App ($4sterCash)</a>.
+        There is nothing extra in return beyond the continued open engine, viewer, and feature work for everyone—no perks, no paid tiers, no exclusive builds.
+      </p>
+      <details class="faq-minor">
+        <summary>About the live WebGPU viewport</summary>
+        <div class="inner">
+          <p>
+            The live viewport is WebGPU (three.js) and uses Bismuth (also built on <strong>bgfx</strong>).
+            The C++ core engine on this site has <strong>nothing</strong> to do with Bismuth or Base Salt — it is not Bismuth, not associated with Base Salt, and is entirely separate.
+            All three share only the same <strong>core rendering technology</strong> (<strong>bgfx</strong>), which is why they can look nearly identical; that shared technology is not the engine itself.
+          </p>
+        </div>
+      </details>
+      <p>Studio site: <a href="https://gamedev44.github.io/IronWill/" target="_blank" rel="noopener noreferrer">gamedev44.github.io/IronWill</a> · Publish <code>index.html</code>, <code>showcase-iframe.mjs</code>, and <code>demos/</code> on GitHub Pages.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // PLACEHOLDER — set to your repository root URL (no trailing slash)
+      var IWI_GITHUB_REPO = 'https://github.com/IronWillInteractive/GameEngineTestBed';
+      var IWI_GITHUB_BRANCH = 'main';
+      var host = window.location.hostname;
+      var local = host === 'localhost' || host === '127.0.0.1' || host === '';
+      var projectPages = /\.github\.io$/i.test(host);
+      document.querySelectorAll('a[data-legal]').forEach(function (a) {
+        var file = a.getAttribute('data-legal');
+        if (local || projectPages) {
+          a.href = file;
+          a.removeAttribute('target');
+          a.removeAttribute('rel');
+        } else {
+          a.href = IWI_GITHUB_REPO + '/blob/' + IWI_GITHUB_BRANCH + '/' + file;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+      });
+      ['site-github-link', 'site-github-link-footer'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.href = IWI_GITHUB_REPO;
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var buckets = [
+        { name: "Input / fly / scroll wheel", n: 14 },
+        { name: "Viewer / render stability", n: 12 },
+        { name: "Gizmo G/R/S + undo/redo", n: 11 },
+        { name: "Setup / gitignore / build", n: 10 },
+        { name: "Docs / legal / release", n: 9 },
+        { name: "ViewerToolbar UI", n: 8 },
+        { name: "Repo hygiene / GitHub prep", n: 7 },
+        { name: "Grid + character plant", n: 6 }
+      ];
+      var max = 14;
+      var host = document.getElementById("bucket-bars");
+      buckets.forEach(function (b) {
+        var row = document.createElement("div");
+        row.className = "bar-row";
+        var pct = Math.round((b.n / max) * 100);
+        row.innerHTML =
+          '<div class="bar-label"><span>' + b.name + '</span><span><strong>' + b.n + '</strong> steps</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%" title="' + b.n + ' of ' + max + '"></div></div>';
+        host.appendChild(row);
+      });
+    })();
+  </script>
+  <script type="module" src="showcase-iframe.mjs?v=10"></script>
+</body>
+</html>

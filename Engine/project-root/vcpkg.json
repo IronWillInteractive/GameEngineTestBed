@@ -1,0 +1,13 @@
+{
+  "name": "engine",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "glfw3",
+    "cgltf",
+    "glm",
+    {
+      "name": "bgfx",
+      "features": ["tools"]
+    }
+  ]
+}

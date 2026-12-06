@@ -1,2 +1,17 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Line endings: LF for source; CRLF for Windows launchers
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.glb binary
+*.bin binary
+*.exe binary
+*.dll binary
+*.ico binary
+*.zip binary
+*.7z binary

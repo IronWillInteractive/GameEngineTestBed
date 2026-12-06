@@ -1,0 +1,125 @@
+# =============================================================================
+# GameEngineTestBed (Iron Will Interactive) — repo-wide ignore
+# =============================================================================
+
+# --- Owner review / local quarantine (never ship by accident) ---
+MISC_before_delete/
+
+# --- Internal planning (may reference private workflow — not for public repo) ---
+docs/planning/
+
+# --- Engine toolchain & build (vcpkg + CMake live under .env/) ---
+**/.env/
+**/build/
+**/out/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/install_manifest.txt
+**/.cmake/
+**/compile_commands.json
+**/CTestTestfile.cmake
+**/DartConfiguration.tcl
+**/Testing/
+
+# --- MSVC / Visual Studio ---
+.vs/
+**/*.sln
+**/*.vcxproj
+**/*.vcxproj.filters
+**/*.vcxproj.user
+**/*.suo
+**/*.user
+**/*.userosscache
+**/*.sln.docstates
+**/x64/
+**/x86/
+**/Debug/
+**/Release/
+**/*.obj
+**/*.iobj
+**/*.ipdb
+**/*.pdb
+**/*.ilk
+**/*.exp
+**/*.lib
+**/*.idb
+**/*.tlog/
+**/*.lastbuildstate
+**/*.recipe
+
+# --- Binaries & shaders staged next to exe (regenerate via CMake) ---
+**/engine_viewer.exe
+**/*.dll
+**/*.exe
+!**/tools/**/*.exe
+
+# --- Logs & debug dumps ---
+**/viewer.log
+**/*.log
+.cursor/debug-*.log
+**/logs/archive/
+
+# --- Node (lighting-lab, editor experiments) ---
+**/node_modules/
+**/.npm/
+**/.pnpm-store/
+**/dist/
+**/.vite/
+**/.parcel-cache/
+
+# --- IDE / editor local (never commit — includes AI assistant tooling) ---
+.idea/
+.cursor/
+**/.cursor/
+.vscode/
+**/.vscode/
+*.code-workspace
+.cursorrules
+**/.cursorrules
+AGENTS.md
+**/AGENTS.md
+**/.cursor/rules/
+**/agent-transcripts/
+**/agent-tools/
+**/.cursor/projects/
+*.swp
+*.swo
+*~
+
+# --- OS junk ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# --- Archives & installers dropped in tree ---
+*.7z
+*.zip
+*.rar
+*.msi
+*.iso
+
+# --- Secrets (never commit) ---
+.env.local
+.env.*.local
+*.pem
+*.pfx
+**/credentials*
+**/secrets*
+
+# --- Debug-only headers from past diagnostics (not product code) ---
+**/AgentDebugLog.hpp
+
+# --- Temp scratch ---
+**/__pycache__/
+*.pyc
+.Python
+
+# --- Local viewer captures (regenerate locally) ---
+Engine/project-root/screenshots/

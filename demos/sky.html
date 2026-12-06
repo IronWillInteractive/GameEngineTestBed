@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+  <link type="text/css" rel="stylesheet" href="css/main.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/build/three.webgpu.js",
+      "three/webgpu": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/build/three.webgpu.js",
+      "three/tsl": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/build/three.tsl.js",
+      "three/addons/": "https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="info">three.js — sky + sun shader (WebGPU)</div>
+  <script type="module">
+
+import * as THREE from 'three/webgpu';
+import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { SkyMesh } from 'three/addons/objects/SkyMesh.js';
+
+let camera, scene, renderer;
+let sky, sun;
+let sphere, cubeCamera;
+
+init().catch( ( err ) => {
+  console.error( err );
+  const el = document.createElement( 'pre' );
+  el.id = 'demo-error';
+  el.textContent = String( err?.message || err );
+  document.body.appendChild( el );
+} );
+
+function initSky() {
+
+  sky = new SkyMesh();
+  sky.scale.setScalar( 450000 );
+  scene.add( sky );
+
+  sun = new THREE.Vector3();
+
+  const earth = {
+    rayleigh: 0.411,
+    mieCoefficient: 0.025,
+    mieDirectionalG: 0.7,
+    mieDirectionalGSpread: 0,
+    mieColor: new THREE.Color( '#73adff' ),
+    mieAlbedo: new THREE.Color( '#ffffff' ),
+    absorptionScale: 1,
+    absorptionColor: new THREE.Color( '#4fff0b' ),
+    sunSize: 0.83,
+    cloudScale: 0.0002,
+    cloudSpeed: 0.00002,
+    cloudCoverage: 0.43,
+    cloudDensity: 0.4,
+    cloudElevation: 0.5
+  };
+
+  const effectController = {
+    ...earth,
+    elevation: 35.8,
+    azimuth: 16.3,
+    exposure: 0.0536,
+    showSunDisc: true,
+    skyColor: earth.mieColor.clone(),
+    sunColor: earth.mieAlbedo.clone(),
+    atmosphereColor: earth.absorptionColor.clone()
+  };
+
+  function guiChanged() {
+
+    sky.rayleigh.value = effectController.rayleigh;
+    sky.mieCoefficient.value = effectController.mieCoefficient;
+    sky.mieDirectionalG.value = effectController.mieDirectionalG;
+    sky.mieDirectionalGSpread.value = effectController.mieDirectionalGSpread;
+    sky.mieColor.value.copy( effectController.skyColor );
+    sky.mieAlbedo.value.copy( effectController.sunColor );
+    sky.absorptionScale.value = effectController.absorptionScale;
+    sky.absorptionColor.value.copy( effectController.atmosphereColor );
+    sky.cloudScale.value = effectController.cloudScale;
+    sky.cloudSpeed.value = effectController.cloudSpeed;
+    sky.cloudCoverage.value = effectController.cloudCoverage;
+    sky.cloudDensity.value = effectController.cloudDensity;
+    sky.cloudElevation.value = effectController.cloudElevation;
+    sky.showSunDisc.value = effectController.showSunDisc ? 1 : 0;
+
+    const phi = THREE.MathUtils.degToRad( 90 - effectController.elevation );
+    const theta = THREE.MathUtils.degToRad( effectController.azimuth );
+
+    sun.setFromSphericalCoords( 1, phi, theta );
+
+    sky.sunPosition.value.copy( sun );
+    sky.sunSize.value = effectController.sunSize;
+
+    renderer.toneMappingExposure = effectController.exposure;
+
+  }
+
+  const embedded = window.self !== window.top;
+  const gui = new GUI();
+
+  const folderAtmos = gui.addFolder( 'Atmosphere' );
+  folderAtmos.add( effectController, 'rayleigh', 0.0, 4, 0.001 ).onChange( guiChanged );
+  folderAtmos.add( effectController, 'mieCoefficient', 0.0, 1, 0.001 ).onChange( guiChanged );
+  folderAtmos.add( effectController, 'mieDirectionalG', 0.0, 1, 0.001 ).onChange( guiChanged );
+  folderAtmos.add( effectController, 'mieDirectionalGSpread', 0.0, 0.3, 0.001 ).onChange( guiChanged );
+  folderAtmos.add( effectController, 'absorptionScale', 0.0, 50, 0.1 ).name( 'atmosphere strength' ).onChange( guiChanged );
+  folderAtmos.open();
+
+  const folderColor = gui.addFolder( 'Colors' );
+  folderColor.addColor( effectController, 'skyColor' ).name( 'sky scatter' ).onChange( guiChanged );
+  folderColor.addColor( effectController, 'sunColor' ).name( 'sun / haze albedo' ).onChange( guiChanged );
+  folderColor.addColor( effectController, 'atmosphereColor' ).name( 'height absorption' ).onChange( guiChanged );
+  folderColor.open();
+
+  gui.add( effectController, 'elevation', 0, 90, 0.1 ).onChange( guiChanged );
+  gui.add( effectController, 'azimuth', - 180, 180, 0.1 ).onChange( guiChanged );
+  gui.add( effectController, 'sunSize', 0.05, 2, 0.01 ).onChange( guiChanged );
+  gui.add( effectController, 'exposure', 0, 1, 0.0001 ).onChange( guiChanged );
+  gui.add( effectController, 'showSunDisc' ).onChange( guiChanged );
+
+  const folderClouds = gui.addFolder( 'Clouds' );
+  folderClouds.add( effectController, 'cloudCoverage', 0, 1, 0.01 ).name( 'coverage' ).onChange( guiChanged );
+  folderClouds.add( effectController, 'cloudDensity', 0, 1, 0.01 ).name( 'density / trace' ).onChange( guiChanged );
+  folderClouds.add( effectController, 'cloudElevation', 0, 1, 0.01 ).name( 'layer height' ).onChange( guiChanged );
+  folderClouds.add( effectController, 'cloudScale', 0.00002, 0.001, 0.00001 ).name( 'scale / slab span' ).onChange( guiChanged );
+  folderClouds.add( effectController, 'cloudSpeed', 0, 0.0002, 0.000001 ).name( 'drift speed' ).onChange( guiChanged );
+  folderClouds.open();
+
+  if ( embedded ) gui.domElement.style.display = 'none';
+
+  guiChanged();
+
+}
+
+async function init() {
+
+  camera = new THREE.PerspectiveCamera( 60, window.innerWidth / window.innerHeight, 100, 2000000 );
+  camera.position.set( 0, 100, 2000 );
+
+  scene = new THREE.Scene();
+
+  const cubeRenderTarget = new THREE.CubeRenderTarget( 256, { type: THREE.HalfFloatType } );
+  cubeCamera = new THREE.CubeCamera( 1, 1000, cubeRenderTarget );
+
+  sphere = new THREE.Mesh(
+    new THREE.SphereGeometry( 400, 64, 32 ),
+    new THREE.MeshBasicNodeMaterial( { envMap: cubeRenderTarget.texture } )
+  );
+  scene.add( sphere );
+
+  renderer = new THREE.WebGPURenderer();
+  await renderer.init();
+  renderer.setPixelRatio( window.devicePixelRatio );
+  renderer.setSize( window.innerWidth, window.innerHeight );
+  renderer.setAnimationLoop( animate );
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.0536;
+  document.body.appendChild( renderer.domElement );
+
+  const controls = new OrbitControls( camera, renderer.domElement );
+  controls.enableZoom = false;
+  controls.enablePan = false;
+
+  initSky();
+
+  window.addEventListener( 'resize', onWindowResize );
+
+  window.renderer = renderer;
+  window.camera = camera;
+
+}
+
+function onWindowResize() {
+
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize( window.innerWidth, window.innerHeight );
+
+}
+
+function animate() {
+
+  sphere.visible = false;
+  cubeCamera.update( renderer, scene );
+  sphere.visible = true;
+
+  renderer.render( scene, camera );
+
+}
+
+  </script>
+</body>
+</html>

@@ -1,2 +1,33 @@
-# GameEngineTestBed
-test bed for engine build using c++ planned for lua and rendered with BGFX with planned modern state of the art feature support.
+# SD — Iron Will Interactive showcase workspace
+
+**Studio:** [Iron Will Interactive](https://gamedev44.github.io/IronWill/)
+
+v1 **showcase** workspace (engine viewer + examples). **Not** a shipped game engine.
+
+## Showcase record (web)
+
+Full v1 metrics, step-by-step changelog, and controls: **[index.html](index.html)** (GitHub Pages–ready; includes **three.js** CDN background slideshow via `showcase-bg.mjs`).
+
+## Start here
+
+| What | Where |
+|------|--------|
+| Engine + viewer | `Engine\project-root\` |
+| Docs (plan, legal, releases) | `docs\` |
+| Moved clutter (review pre-push) | `MISC_before_delete\` |
+
+Open this folder in Visual Studio, VS Code, or your preferred editor (local workspace files stay untracked).
+
+## First-time setup (rebuilds gitignored `.env` + viewer exe)
+
+```powershell
+.\setup-engine.ps1 -Viewer
+```
+
+Or double-click **`setup-engine.bat`**. Doctor only: `.\setup-engine.ps1 -Doctor`  
+Details: `docs\guides\FIRST-TIME-SETUP.md`
+
+## Run the viewer
+
+`Engine\project-root\.env\build\apps\viewer\Release\engine_viewer.exe`  
+More: `Engine\project-root\README.md`
